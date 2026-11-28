@@ -41,7 +41,6 @@ public static class InfrastructureConfiguration
                 Timeout = TimeSpan.FromSeconds(30)
             };
 
-            System.Net.ServicePointManager.Expect100Continue = false;
             var credentials = new BasicAWSCredentials("accessKey", "secretKey");
 
             return new AmazonS3Client(credentials, config);
