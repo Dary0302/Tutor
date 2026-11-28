@@ -38,10 +38,11 @@ public static class InfrastructureConfiguration
                 ServiceURL = "https://s3.yandexcloud.net",
                 AuthenticationRegion = "ru-central1",
                 ForcePathStyle = true,
-                Timeout = TimeSpan.FromSeconds(30)
             };
 
-            var credentials = new BasicAWSCredentials("accessKey", "secretKey");
+            var credentials = new BasicAWSCredentials(
+                configuration["Storage:KeyId"], 
+                configuration["Storage:SecretKey"]);
 
             return new AmazonS3Client(credentials, config);
 
