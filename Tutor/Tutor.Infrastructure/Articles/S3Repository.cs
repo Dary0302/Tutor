@@ -37,6 +37,8 @@ public sealed class S3Repository : IS3Repository
             Key = key,
             ContentBody = markdown,
             ContentType = "text/markdown; charset=utf-8",
+            DisablePayloadSigning = true,
+            DisableDefaultChecksumValidation = true 
         };
 
         try
