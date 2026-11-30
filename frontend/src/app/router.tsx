@@ -59,7 +59,7 @@ export const routeObjects = [
       {
         path: 'goals',
         lazy: async () => ({
-          Component: (await import('@/routes/demo')).GoalsRoute,
+          Component: (await import('@/routes/goals')).GoalsRoute,
         }),
       },
       {

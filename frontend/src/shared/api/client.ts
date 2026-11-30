@@ -1,4 +1,5 @@
 import createClient from 'openapi-fetch';
+import { createGoalsApi } from './goals-client';
 import { config } from '@/shared/config';
 import type { paths } from './generated/schema';
 import type { components } from './generated/schema';
@@ -39,6 +40,7 @@ export function createApiClient(
     },
   });
   return {
+    ...createGoalsApi(client),
     async createApplication(mentorId: string) {
       const r = await client.POST('/api/applications', {
         body: mentorId,

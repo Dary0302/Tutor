@@ -1,4 +1,11 @@
 export { api, createApiClient } from './client';
+export type { CreateGoalInput, GoalListQuery } from './goals-client';
+export type {
+  Goal,
+  GoalStudent,
+  GoalSkill,
+  GoalProgress,
+} from './goals-runtime';
 export type { MentorSearchQuery } from './client';
 export {
   ApiError,

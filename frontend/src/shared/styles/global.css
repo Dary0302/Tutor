@@ -5,8 +5,16 @@
 @import './forms.css';
 @import './previews.css';
 @import './applications.css';
+@import './goals.css';
 
 :root {
+  --goals-heading-size: 2.625rem;
+  --goals-card-radius: 1.125rem;
+  --goals-title-size: 1.5rem;
+  --goals-selector-width: 31.75rem;
+  --goals-task-height: 3.3125rem;
+  --goals-columns: minmax(0, 1060fr) minmax(0, 508fr);
+
   --auth-decoration: url('/assets/auth-decoration.svg');
   --auth-decoration-size: 120rem 67.5rem;
   --filter-width: 17.5rem;
