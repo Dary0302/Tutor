@@ -1,1 +1,1 @@
-export { MentorHomeRoute, CalendarRoute, GoalsRoute } from './pages';
+export { MentorHomeRoute, CalendarRoute } from './pages';

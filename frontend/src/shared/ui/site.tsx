@@ -24,6 +24,7 @@ const mentor = [
   ['Мои подопечные', null],
   ['Заявки', null],
   ['Календарь', '/calendar'],
+  ['Цели и прогресс', '/goals'],
   ['Награды', '/rewards'],
 ];
 const curator = [

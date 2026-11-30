@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw';
+import { goalHandlers, resetGoals } from './goals';
 import { applicationHandlers, resetApplications } from './applications';
 import {
   mentorFixture,
@@ -13,11 +14,13 @@ const persistentMockKey = (authorization: string) =>
   `kurator.mock.questionnaire:${authorization}`;
 const browserMock = import.meta.env.DEV && !import.meta.env.TEST;
 export function resetMockState() {
+  resetGoals();
   resetApplications();
   registrations.clear();
   questionnaires.clear();
 }
 export const handlers = [
+  ...goalHandlers,
   ...applicationHandlers,
   http.get('*/api/comparison', ({ request }) => {
     const id = new URL(request.url).searchParams.get('id');
