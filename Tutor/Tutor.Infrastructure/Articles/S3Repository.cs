@@ -36,7 +36,7 @@ public sealed class S3Repository : IS3Repository
             BucketName = options.BucketName,
             Key = key,
             ContentBody = markdown,
-            ContentType = "text/markdown; charset=utf-8",
+            ContentType = "text/markdown; charset=utf-8"
         };
 
         try
