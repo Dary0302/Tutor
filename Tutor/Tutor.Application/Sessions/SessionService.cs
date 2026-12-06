@@ -5,8 +5,14 @@ using Tutor.Domain.Users;
 
 namespace Tutor.Application.Sessions;
 
-public sealed class SessionService(ISessionRepository repository, TimeProvider timeProvider) : ISessionService
+internal sealed class SessionService(ISessionRepository repository, TimeProvider timeProvider) : ISessionService
 {
+    public async Task<Result<SessionDetails>> DetailsAsync(Guid actor, UserRole role, Guid id, CancellationToken ct)
+    {
+        var session = await repository.DetailsAsync(actor, role, id, ct);
+        return session == null ? Result.Fail(AppError.NotFound()) : Result.Ok(session);
+    }
+
     public async Task<Result<IReadOnlyList<SessionDto>>> ListAsync(Guid userId, UserRole role,
         SessionRangeRequest request, CancellationToken ct)
     {
@@ -47,13 +53,32 @@ public sealed class SessionService(ISessionRepository repository, TimeProvider t
             Agenda = request.Agenda.Trim(),
             Status = SessionStatus.Scheduled
         };
+        if (await edit.OverlapsAsync(session.StartsAt, session.EndsAt, null, ct))
+            return Result.Fail(AppError.Conflict("Участник уже занят в это время."));
         edit.Add(session);
         await edit.SaveAsync(ct);
         return Result.Ok(new SessionDto(session.Id, session.PairId, session.StartsAt, session.EndsAt,
             session.Agenda, session.Status, edit.Pair.StudentName));
     }
 
-    public async Task<Result> CancelAsync(Guid mentorId, Guid sessionId, CancellationToken ct)
+    public async Task<Result> MoveAsync(Guid mentorId, Guid sessionId, MoveSession input, CancellationToken ct)
+    {
+        var start = input.StartsAt.ToUniversalTime();
+        var end = input.EndsAt.ToUniversalTime();
+        if (start <= timeProvider.GetUtcNow() || end <= start) return Result.Fail(AppError.Validation());
+        await using var edit = await repository.EditPairAsync(mentorId, input.PairId, ct);
+        if (edit == null || await edit.FindAsync(sessionId, ct) is not { } session)
+            return Result.Fail(AppError.NotFound());
+        if (edit.Pair.Status != PairStatus.Active || session.Status != SessionStatus.Scheduled ||
+            session.StartsAt <= timeProvider.GetUtcNow() || await edit.OverlapsAsync(start, end, sessionId, ct))
+            return Result.Fail(AppError.Conflict("Встречу нельзя перенести на выбранное время."));
+        session.StartsAt = start;
+        session.EndsAt = end;
+        await edit.SaveAsync(ct);
+        return Result.Ok();
+    }
+
+    public async Task<Result> CancelAsync(Guid mentorId, Guid sessionId, CancellationToken ct, string? comment = null)
     {
         await using var edit = await repository.EditSessionAsync(mentorId, sessionId, ct);
         if (edit is null)
@@ -64,6 +89,8 @@ public sealed class SessionService(ISessionRepository repository, TimeProvider t
             return Result.Fail(AppError.Conflict("Отменить можно только будущую запланированную сессию."));
 
         var cancelledAt = timeProvider.GetUtcNow();
+        if (comment?.Length > 2000) return Result.Fail(AppError.Validation());
+        session.Comment = comment?.Trim();
         session.Status = SessionStatus.Cancelled;
         session.CancelledAt = cancelledAt;
         session.CancellationReason = SessionCancellationReason.TeacherRequest;
@@ -71,7 +98,7 @@ public sealed class SessionService(ISessionRepository repository, TimeProvider t
         return Result.Ok();
     }
 
-    public async Task<Result> CompleteAsync(Guid mentorId, Guid sessionId, CancellationToken ct)
+    public async Task<Result> CompleteAsync(Guid mentorId, Guid sessionId, CancellationToken ct, string? comment = null)
     {
         await using var edit = await repository.EditSessionAsync(mentorId, sessionId, ct);
         if (edit is null)
@@ -83,6 +110,8 @@ public sealed class SessionService(ISessionRepository repository, TimeProvider t
         if (session.Status != SessionStatus.Scheduled || session.EndsAt > timeProvider.GetUtcNow())
             return Result.Fail(AppError.Conflict("Отметить проведённой можно только запланированную сессию после её окончания."));
 
+        if (comment?.Length > 2000) return Result.Fail(AppError.Validation());
+        session.Comment = comment?.Trim();
         session.Status = SessionStatus.Completed;
         await edit.SaveAsync(ct);
         return Result.Ok();

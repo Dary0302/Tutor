@@ -1,48 +1,36 @@
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
+using Tutor.Application.Articles;
 using Tutor.Domain.Articles;
 
 namespace Tutor.Infrastructure.Articles;
 
-internal sealed class ArticleRepository(TutorDbContext db): IArticleRepository
+internal sealed class ArticleRepository(TutorDbContext db) : IArticleRepository
 {
-    public  Task<Article?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
-    {
-        return db.Articles.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
-    }
+    public Task<Article?> GetByIdAsync(Guid id, CancellationToken ct) =>
+        db.Articles.SingleOrDefaultAsync(a => a.Id == id, ct);
 
-    public async Task<bool> TryCreateAsync(Article article, CancellationToken cancellationToken)
+    public async Task<bool> SaveAsync(Article article, CancellationToken ct, bool delete = false)
     {
-        var entry = db.Articles.Add(article);
+        if (delete) db.Remove(article);
+        else if (db.Entry(article).State == EntityState.Detached) db.Add(article);
+
         try
         {
-            await db.SaveChangesAsync(cancellationToken);
+            await db.SaveChangesAsync(ct);
             return true;
         }
-        catch (DbUpdateException ex) 
+        catch (DbUpdateException)
         {
-            entry.State = EntityState.Detached;
+            db.ChangeTracker.Clear();
             return false;
         }
     }
 
-    public async Task<bool> TryDeleteAsync(Article article, CancellationToken cancellationToken)
+    public async Task<ListTitlesResponse> PageAsync(int page, int size, CancellationToken ct)
     {
-        var entry = db.Articles.Remove(article);
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-        catch (DbUpdateException ex) 
-        {
-            entry.State = EntityState.Detached;
-            return false;
-        }
-    }
-
-    public async Task<List<Article>> GetAllAsync(CancellationToken cancellationToken)
-    {
-        return await db.Articles.AsNoTracking().ToListAsync(cancellationToken);
+        var count = await db.Articles.CountAsync(ct);
+        var items = await db.Articles.OrderBy(a => a.Title).ThenBy(a => a.Id).Skip((page - 1) * size).Take(size)
+            .Select(a => new TitleResponse(a.Title, a.Id, a.AuthorId)).ToListAsync(ct);
+        return new(items, count, page, size);
     }
 }

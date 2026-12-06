@@ -10,6 +10,17 @@ namespace Tutor.Infrastructure.Repositories;
 
 internal sealed class SessionRepository(IDbContextFactory<TutorDbContext> factory) : ISessionRepository
 {
+    public async Task<SessionDetails?> DetailsAsync(Guid actor, UserRole role, Guid id, CancellationToken ct)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await (from s in db.Set<MentoringSession>()
+                      join p in VisiblePairs(db, actor, role) on s.PairId equals p.Id
+                      where s.Id == id
+                      select new SessionDetails(s.Id, s.PairId, s.StartsAt, s.EndsAt, s.Agenda, s.Status,
+                          s.CancelledAt, s.CancellationReason, s.Comment, new SessionMembers(p.Request.StudentId, p.Request.TeacherId)))
+            .SingleOrDefaultAsync(ct);
+    }
+
     public async Task<IReadOnlyList<SessionDto>> ListAsync(Guid userId, UserRole role, DateTimeOffset fromUtc,
         DateTimeOffset toUtc, CancellationToken ct)
     {

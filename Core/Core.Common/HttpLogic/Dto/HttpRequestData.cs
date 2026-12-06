@@ -8,7 +8,7 @@ public record HttpRequestData
     
     public required string Uri { get; init; }
     
-    public object Body { get; init; }
+    public object? Body { get; init; }
 
     public string ContentType { get; init; } = MediaTypeNames.Application.Json;
     

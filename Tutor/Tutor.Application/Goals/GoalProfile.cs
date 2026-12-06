@@ -9,6 +9,7 @@ public sealed class GoalProfile : Profile
     public GoalProfile()
     {
         CreateMap<CreateGoalRequest, LearningGoal>()
+            .ForMember(x => x.ReviewComment, o => o.Ignore())
             .ForMember(x => x.Title, o => o.MapFrom(x => x.Title.Trim()))
             .ForMember(x => x.Description, o => o.MapFrom(x => x.Description.Trim()))
             .ForMember(x => x.Id, o => o.Ignore())
@@ -31,7 +32,6 @@ public sealed class GoalProfile : Profile
             .ForMember(x => x.Tasks, o => o.MapFrom(x => x.Tasks.OrderBy(t => t.Position).ThenBy(t => t.Id)));
         CreateMap<GoalTask, GoalTaskDto>();
         CreateProjection<Skill, GoalSkillDto>();
-        CreateMap<SkillProgressCounts, SkillProgressDto>()
-            .ForMember(x => x.Percentage, o => o.Ignore());
+        CreateMap<SkillProgressCounts, SkillProgressDto>();
     }
 }

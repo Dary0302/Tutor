@@ -3,7 +3,7 @@ using Core.Common.HttpLogic.Services.Interfaces;
 
 namespace Core.Common.HttpLogic.Services;
 
-internal class HttpConnectionService : IHttpConnectionService
+internal sealed class HttpConnectionService : IHttpConnectionService
 {
     private readonly IHttpClientFactory httpClientFactory;
     

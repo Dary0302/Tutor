@@ -21,7 +21,7 @@ public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest
     {
         Include(new LoginRequestValidator());
         RuleFor(request => request.Email).EmailAddress();
-        RuleFor(request => request.Role).IsInEnum();
+        RuleFor(request => request.Role).Must(role => role is Tutor.Domain.Users.UserRole.Student or Tutor.Domain.Users.UserRole.Mentor);
         RuleFor(request => request.Password)
             .Must(password => password is null || Encoding.UTF8.GetByteCount(password) <= 72)
             .WithMessage(PasswordTooLongMessage);

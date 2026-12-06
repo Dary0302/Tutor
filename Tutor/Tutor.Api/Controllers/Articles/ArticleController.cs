@@ -1,66 +1,41 @@
-using System.Security.Claims;
-using System.Security.Principal;
+using Core.Common.Errors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Tutor.Application.Article;
-using Tutor.Domain.Articles;
+using Tutor.Application.Articles;
 
 namespace Tutor.Controllers.Articles;
 
-[ApiController]
-[Route("api/articles")]
-public sealed class ArticleController(IArticleService service): TutorControllerBase
+[ApiController, Route("api/articles")]
+public sealed class ArticleController(IArticleService service) : TutorControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<ArticleDetailDto>> GetAllTitles(
-        [FromQuery] int pageNumber, [FromQuery] int pageSize, CancellationToken cancellationToken)
+    public async Task<IActionResult> List(CancellationToken ct, int pageNumber = 1, int pageSize = 10)
     {
-        var listTitles = await service.GetAllTitels(pageNumber, pageSize, cancellationToken);
-        return Reply(StatusCodes.Status200OK, "", null, listTitles);
+        var result = await service.TitlesAsync(pageNumber, pageSize, ct);
+        return result.IsFailed ? result.ToResult().ToActionResult() : Ok(new ArticleResponse("", 200, null, result.Value));
     }
-    
+
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ArticleDetailDto>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Get(Guid id, CancellationToken ct)
     {
-        var article = await service.GetByIdAsync(id, cancellationToken);
-        return Reply(StatusCodes.Status200OK, "", article);
-    }
-    
-    [HttpPost]
-    [Authorize(Roles = "Tutor")]
-    public async Task<ActionResult<ArticleDetailDto>> Create(
-        [FromBody] CreateArticleRequest request, CancellationToken cancellationToken)
-    {
-        var authorId = GetIdAuthorizedUser();
-        
-        if (authorId == null)
-        {
-            return Unauthorized("User ID not found in token"); 
-        }
-
-        var newArticle = await service.CreateArticle(request.Title, 
-                                                                request.Content, authorId, cancellationToken);
-        return Reply(StatusCodes.Status201Created, "created", newArticle);
-    }
-    
-    [HttpPut("{id:guid}")]
-    [Authorize(Roles = "Tutor")]
-    public async Task<ActionResult<ArticleDetailDto>> Update(
-        Guid id, [FromBody] UpdateArticleRequest request, CancellationToken cancellationToken)
-    {
-        await service.UpdateAsync(id, request.Content, cancellationToken);
-
-        return Reply(StatusCodes.Status200OK, "updated");
+        var result = await service.GetAsync(id, ct);
+        return result.IsFailed ? result.ToResult().ToActionResult() : Ok(new ArticleResponse("", 200, result.Value, null));
     }
 
-    [HttpDelete("{id:guid}")]
-    [Authorize(Roles = "Tutor")]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    [HttpPost, Authorize(Roles = "Tutor")]
+    public async Task<IActionResult> Create(CreateArticleRequest input, CancellationToken ct)
     {
-        await service.DeleteAsync(id, cancellationToken);
-        return Reply(StatusCodes.Status204NoContent, "deleted");
+        var result = await service.CreateAsync(input.Title, input.Content, GetIdAuthorizedUser(), ct);
+        return result.IsFailed ? result.ToResult().ToActionResult() : StatusCode(201, new ArticleResponse("created", 201, result.Value, null));
     }
-    
-    private ObjectResult Reply(int status, string message, ArticleDetailDto? articleDetail = null, ListTitlesResponse? listTitles = null) =>
-        StatusCode(status, new ArticleResponse(message, status, articleDetail,  listTitles));
+
+    [HttpPut("{id:guid}"), Authorize(Roles = "Tutor")]
+    public async Task<IActionResult> Update(Guid id, UpdateArticleRequest input, CancellationToken ct)
+    {
+        var result = await service.UpdateAsync(id, input.Title, input.Content, ct);
+        return result.IsFailed ? result.ToActionResult() : Ok(new ArticleResponse("updated", 200, null, null));
+    }
+
+    [HttpDelete("{id:guid}"), Authorize(Roles = "Tutor")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct) => (await service.DeleteAsync(id, ct)).ToActionResult();
 }

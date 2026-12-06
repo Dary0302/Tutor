@@ -5,7 +5,9 @@ public enum RequestStatus
     Pending,
     Accepted,
     Declined,
-    Cancelled
+    Cancelled,
+    AwaitingCurator,
+    DeclinedByCurator
 }
 
 public enum PairStatus

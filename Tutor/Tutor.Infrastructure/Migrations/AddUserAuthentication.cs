@@ -7,7 +7,6 @@ public sealed class AddUserAuthentication : ForwardOnlyMigration
 {
     public override void Up()
     {
-        // Use the existing Auth table in place when DefaultConnection points at its database.
         Execute.Sql("""
             CREATE TABLE IF NOT EXISTS "Users" (
                 "Id" uuid PRIMARY KEY,

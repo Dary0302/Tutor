@@ -7,7 +7,7 @@ public abstract record BaseHttpResponse
 {
     public HttpStatusCode StatusCode { get; set; }
     
-    public HttpResponseHeaders Headers { get; set; }
+    public required HttpResponseHeaders Headers { get; set; }
 
     public bool IsSuccessStatusCode
     {

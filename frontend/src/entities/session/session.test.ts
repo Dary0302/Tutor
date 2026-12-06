@@ -77,7 +77,7 @@ it('does not bring back credentials after logout during renewal', async () => {
   await expect(renewal).rejects.toThrow();
   expect(localStorage.getItem(SESSION_KEY)).toBeNull();
 });
-it('reports unavailable persistence and unavailable cross-tab locking', async () => {
+it('reports unavailable persistence', async () => {
   const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new Error('Denied');
   });
@@ -85,22 +85,54 @@ it('reports unavailable persistence and unavailable cross-tab locking', async ()
     new SessionService().login('menti@example.test', 'password'),
   ).rejects.toThrow('хранилище');
   set.mockRestore();
-  seed();
+});
+it('logs in and restores over HTTP without randomUUID or Web Locks', async () => {
   const locks = navigator.locks;
+  vi.stubGlobal('crypto', {
+    getRandomValues: crypto.getRandomValues.bind(crypto),
+  });
   Object.defineProperty(navigator, 'locks', {
     configurable: true,
     value: undefined,
   });
   try {
-    await expect(new SessionService().restore()).rejects.toThrow(
-      'между вкладками',
+    const service = new SessionService();
+    expect(await service.login('mentor@example.test', 'password')).toEqual(
+      profiles[1],
     );
+    const saved = localStorage.getItem(SESSION_KEY);
+    expect(await new SessionService().restore()).toEqual(profiles[1]);
+    expect(localStorage.getItem(SESSION_KEY)).toBe(saved);
   } finally {
+    vi.unstubAllGlobals();
     Object.defineProperty(navigator, 'locks', {
       configurable: true,
       value: locks,
     });
   }
+});
+it('retries a stale refresh after another tab rotates the token', async () => {
+  seed();
+  server.use(
+    http.put(
+      '*/api/auth/refresh',
+      () => {
+        localStorage.setItem(
+          SESSION_KEY,
+          JSON.stringify({
+            sessionId: profiles[0]!.id,
+            refreshToken: refreshTokens[1],
+          }),
+        );
+        return new HttpResponse(null, { status: 401 });
+      },
+      { once: true },
+    ),
+  );
+  await expect(new SessionService().renew()).resolves.toBeUndefined();
+  expect(JSON.parse(localStorage.getItem(SESSION_KEY)!).refreshToken).toBe(
+    refreshTokens[1],
+  );
 });
 it('refuses renewal without credentials and invokes cleanup on sign out', async () => {
   const ended = vi.fn();

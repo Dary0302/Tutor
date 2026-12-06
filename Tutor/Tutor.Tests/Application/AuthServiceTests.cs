@@ -9,7 +9,7 @@ public sealed class AuthServiceTests
 {
     private const string Email = "mentor@example.test";
     private const string Password = "test-password";
-    private AuthService service = null!;
+    private IAuthService service = null!;
 
     [SetUp]
     public void SetUp() => service = new AuthService(new UserRepository(), new TokenIssuer());

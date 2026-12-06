@@ -3,6 +3,9 @@ using Tutor.Domain.Mentorship;
 
 namespace Tutor.Application.Goals;
 
+public sealed record EditGoal(string? Title, Guid? SkillId, Dictionary<Guid, string>? Tasks, string? Description);
+public sealed record ReturnGoal(string Comment, Guid[] TaskIds);
+
 public sealed record GoalPage<T>(IReadOnlyList<T> Items, int TotalCount, int Page, int PageSize)
 {
     public int TotalPages => (int)Math.Ceiling((double)TotalCount / PageSize);
@@ -10,6 +13,7 @@ public sealed record GoalPage<T>(IReadOnlyList<T> Items, int TotalCount, int Pag
 
 public sealed class GoalDto
 {
+    public string? ReviewComment { get; init; }
     public Guid Id { get; init; }
     public Guid PairId { get; init; }
     public required string Title { get; init; }
@@ -63,5 +67,5 @@ public sealed class SkillProgressDto
     public required string SkillName { get; init; }
     public int TotalTasks { get; init; }
     public int CompletedTasks { get; init; }
-    public decimal Percentage { get; set; }
+    public decimal Percentage => TotalTasks == 0 ? 0 : Math.Round(100m * CompletedTasks / TotalTasks, MidpointRounding.AwayFromZero);
 }

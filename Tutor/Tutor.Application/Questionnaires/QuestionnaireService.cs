@@ -1,11 +1,10 @@
 using Core.Common.Errors;
 using FluentResults;
-using Tutor.Domain.Questionnaires;
 using Tutor.Domain.Users;
 
 namespace Tutor.Application.Questionnaires;
 
-public sealed class QuestionnaireService(IQuestionnaireRepository repository) : IQuestionnaireService
+internal sealed class QuestionnaireService(IQuestionnaireRepository repository) : IQuestionnaireService
 {
     private const string QuestionnaireNotFoundMessage = "Анкета не найдена.";
     private const string MentorInfoRequiredMessage = "Заполните сведения о наставнике.";

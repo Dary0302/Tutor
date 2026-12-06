@@ -4,7 +4,7 @@ using Tutor.Domain.Mentorship;
 
 namespace Tutor.Application.Goals;
 
-public sealed class GoalWorkflowService(TimeProvider timeProvider) : IGoalWorkflowService
+internal sealed class GoalWorkflowService(TimeProvider timeProvider) : IGoalWorkflowService
 {
     public Result AddTask(LearningGoal goal, GoalTask task)
     {

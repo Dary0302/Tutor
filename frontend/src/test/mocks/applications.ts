@@ -49,7 +49,7 @@ function result(items: unknown[], tutor = false) {
 
 export const applicationHandlers = [
   http.post('*/api/applications', async ({ request }) => {
-    const mentorId = (await request.json()) as string;
+    const { mentorId } = (await request.json()) as { mentorId: string };
     const item = seedApplication({ mentorId });
     return HttpResponse.json(
       { appDetail: { id: item.id, studentId: profiles[0]!.id, mentorId } },

@@ -8,7 +8,7 @@ namespace Tutor.Controllers.Users;
 
 [ApiController]
 [Route("api/auth")]
-public sealed class AuthController(AuthService auth) : TutorControllerBase
+public sealed class AuthController(IAuthService auth) : TutorControllerBase
 {
     [AllowAnonymous]
     [HttpPost("register")]

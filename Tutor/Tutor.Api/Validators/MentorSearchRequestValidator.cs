@@ -11,6 +11,7 @@ public sealed class MentorSearchRequestValidator : AbstractValidator<MentorSearc
         RuleFor(x => x.Page).Cascade(CascadeMode.Stop).GreaterThan(0)
             .Must((request, page) => (page - 1L) * request.PageSize <= int.MaxValue)
             .WithMessage("Номер страницы слишком велик для выбранного размера страницы.");
+        RuleFor(x => x.CommunicationFormat).IsInEnum();
         RuleFor(x => x.Sort).IsInEnum();
         RuleFor(x => x.SkillIds).NotNull().Must(x => x is null || x.Length <= 50);
         RuleForEach(x => x.SkillIds).NotEmpty();

@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Tutor.Domain.Repositories;
+using Tutor.Application.Repositories;
 
 namespace Tutor.Infrastructure.Repositories;
 
@@ -58,7 +58,6 @@ internal sealed class EfRepository<TEntity, TKey>(
         }
         catch (DbUpdateConcurrencyException)
         {
-            // With no version column, zero affected rows means the record no longer exists.
             return false;
         }
     }

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Tutor.Domain.Applications;
-using Tutor.Domain.Users;
 using Tutor.Domain.Articles;
+using Tutor.Domain.Mentorship;
+using Tutor.Domain.Users;
 using Tutor.Infrastructure.Configurations;
 
 namespace Tutor.Infrastructure;
@@ -12,7 +12,7 @@ internal sealed class TutorDbContext(DbContextOptions<TutorDbContext> options) :
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Article> Articles => Set<Article>();
-    public DbSet<App> Applications => Set<App>();
+    public DbSet<MentorshipRequest> Requests => Set<MentorshipRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +31,9 @@ internal sealed class TutorDbContext(DbContextOptions<TutorDbContext> options) :
         MentorshipMapping.Configure(modelBuilder);
         BillingMapping.Configure(modelBuilder);
         ArticlesMapping.Configure(modelBuilder);
-        AppMapping.Configure(modelBuilder);
+        modelBuilder.Entity<Review>().HasKey(x => x.PairId);
+        modelBuilder.Entity<ChatMessage>();
+        modelBuilder.Entity<Ticket>();
+        modelBuilder.Entity<TicketReply>();
     }
 }

@@ -1,6 +1,5 @@
 using FluentValidation;
 using Tutor.Application.Questionnaires;
-using Tutor.Domain.Questionnaires;
 
 namespace Tutor.Validators;
 
@@ -12,7 +11,8 @@ public sealed class QuestionnaireFormValidator : AbstractValidator<Questionnaire
         RuleFor(x => x.LastName).NotEmpty().MaximumLength(255);
         RuleFor(x => x.City).NotEmpty().MaximumLength(255);
         RuleFor(x => x.Education).NotEmpty().MaximumLength(255);
-        RuleFor(x => x.GoalDescription).NotEmpty().MaximumLength(255);
+        RuleFor(x => x.Goals).NotEmpty().Must(x => x.Length <= 50);
+        RuleForEach(x => x.Goals).NotEmpty().MaximumLength(255);
         RuleFor(x => x.CommunicationFormat).IsInEnum();
         RuleFor(x => x.MonthsNumberMin).GreaterThan(0);
         RuleFor(x => x.MonthsNumberMax).GreaterThan(0);
@@ -31,6 +31,7 @@ public sealed class QuestionnaireFormValidator : AbstractValidator<Questionnaire
         });
         RuleFor(x => x.TeacherInfo).ChildRules(info =>
         {
+            info.RuleFor(x => x!.About).MaximumLength(2000);
             info.RuleFor(x => x!.PlaceOfWork).NotEmpty().MaximumLength(255);
             info.RuleFor(x => x!.Position).NotEmpty().MaximumLength(255);
             info.RuleFor(x => x!.YearsExperience).GreaterThanOrEqualTo(0);

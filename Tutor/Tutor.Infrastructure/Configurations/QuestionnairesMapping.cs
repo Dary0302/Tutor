@@ -32,7 +32,7 @@ internal static class QuestionnairesMapping
         entity.Property(x => x.LastName).HasColumnName("last_name").HasMaxLength(255);
         entity.Property(x => x.City).HasColumnName("city").HasMaxLength(255);
         entity.Property(x => x.Education).HasColumnName("education").HasMaxLength(255);
-        entity.Property(x => x.GoalDescription).HasColumnName("goal_description").HasMaxLength(255);
+        entity.Property(x => x.Goals).HasColumnName("goals");
         entity.Property(x => x.CommunicationFormat).HasColumnName("communication_format").HasConversion<string>().HasMaxLength(50);
         entity.Property(x => x.MonthsNumberMin).HasColumnName("months_number_min");
         entity.Property(x => x.MonthsNumberMax).HasColumnName("months_number_max");

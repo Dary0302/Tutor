@@ -1,21 +1,18 @@
-using Core.Common.Errors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Tutor.Application.Questionnaires;
-using Tutor.Domain.Questionnaires;
-using Tutor.Domain.Users;
+using Tutor.Application.Mentors;
 
 namespace Tutor.Controllers.Comparison;
 
-[ApiController]
-[Route("api/comparison")]
-public class ComparisonController(IQuestionnaireService service) : TutorControllerBase
+[ApiController, Authorize(Roles = "Student,Mentor"), Route("api/comparison")]
+public sealed class ComparisonController(IParticipantProfileService profiles) : TutorControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<QuestionnaireFormDto>> GetById(
-        [FromQuery] Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<List<MentorProfileDto>>> Compare([FromQuery] Guid[] id, CancellationToken ct)
     {
-        var form = await service.GetAsync(id, cancellationToken);
-        return form.ToActionResult();
+        if (id.Length is < 1 or > 10) return BadRequest();
+        var ids = id.Distinct().ToArray();
+        var items = await profiles.MentorsAsync(GetIdAuthorizedUser(), ids, ct);
+        return items.Count == ids.Length ? Ok(items) : NotFound();
     }
 }

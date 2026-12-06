@@ -2,6 +2,7 @@ namespace Tutor.Domain.Mentorship;
 
 public sealed class MentorshipPair
 {
+    public string? EndComment { get; set; }
     public Guid Id { get; init; } = Guid.NewGuid();
     public PairStatus Status { get; set; }
     public DateTimeOffset StartedAt { get; set; } = DateTimeOffset.UtcNow;

@@ -42,6 +42,8 @@ internal sealed class MentorSearchRepository(IDbContextFactory<TutorDbContext> f
         var mentors = db.Set<Questionnaire>().AsNoTracking()
             .Where(q => q.TeacherInfo != null && db.Users.Any(u => u.Id == q.UserId && u.Role == UserRole.Mentor));
 
+        if (request.CommunicationFormat is { } format)
+            mentors = mentors.Where(q => q.CommunicationFormat == format || q.CommunicationFormat == CommunicationFormat.Hybrid);
         var skillIds = request.SkillIds.Distinct().ToArray();
         if (skillIds.Length > 0)
             mentors = mentors.Where(q => q.Skills.Count(s => skillIds.Contains(s.SkillId)) == skillIds.Length);
@@ -60,7 +62,7 @@ internal sealed class MentorSearchRepository(IDbContextFactory<TutorDbContext> f
         if (!string.IsNullOrWhiteSpace(request.PlaceOfWork))
         {
             var pattern = "%" + EscapeLike(request.PlaceOfWork.Trim()) + "%";
-            mentors = mentors.Where(q => EF.Functions.ILike(q.TeacherInfo!.PlaceOfWork, pattern, "\\"));
+            mentors = mentors.Where(q => EF.Functions.ILike(EF.Functions.Collate(q.TeacherInfo!.PlaceOfWork, "tutor_search"), pattern, "\\"));
         }
         if (request.MinRating is { } minRating)
             mentors = mentors.Where(q => q.TeacherInfo!.Rating >= minRating);

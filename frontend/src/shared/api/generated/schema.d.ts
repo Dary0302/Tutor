@@ -41,23 +41,25 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: {
+            requestBody: {
                 content: {
-                    "application/json": string;
-                    "text/json": string;
-                    "application/*+json": string;
+                    "application/json": components["schemas"]["SubmitApplication"];
+                    "text/json": components["schemas"]["SubmitApplication"];
+                    "application/*+json": components["schemas"]["SubmitApplication"];
                 };
             };
             responses: {
-                /** @description OK */
-                200: {
+                /** @description Created */
+                201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["AppDetailDto"];
-                        "application/json": components["schemas"]["AppDetailDto"];
-                        "text/json": components["schemas"]["AppDetailDto"];
+                        "application/json": {
+                            message?: string;
+                            status?: number;
+                            appDetail: components["schemas"]["AppDetailDto"];
+                        };
                     };
                 };
             };
@@ -808,8 +810,8 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: {
-                    id?: string;
+                query: {
+                    id: string[];
                 };
                 header?: never;
                 path?: never;
@@ -823,9 +825,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["QuestionnaireFormDto"];
-                        "application/json": components["schemas"]["QuestionnaireFormDto"];
-                        "text/json": components["schemas"]["QuestionnaireFormDto"];
+                        "text/plain": components["schemas"]["QuestionnaireFormDto"][];
+                        "application/json": components["schemas"]["QuestionnaireFormDto"][];
+                        "text/json": components["schemas"]["QuestionnaireFormDto"][];
                     };
                 };
             };
@@ -1563,6 +1565,7 @@ export interface components {
             yearsExperience: number;
             /** Format: int32 */
             maxStudents: number;
+            about?: string | null;
         };
         MentorSearchResult: {
             items?: components["schemas"]["MentorCardDto"][] | null;
@@ -1595,7 +1598,7 @@ export interface components {
             lastName: string | null;
             city: string | null;
             education: string | null;
-            goalDescription: string | null;
+            goalDescription?: string | null;
             communicationFormat?: components["schemas"]["CommunicationFormat"];
             /** Format: int32 */
             monthsNumberMin?: number;
@@ -1606,6 +1609,8 @@ export interface components {
             skills: components["schemas"]["FormSkillDto"][] | null;
             availability?: components["schemas"]["TimeWindowDto"][] | null;
             teacherInfo?: components["schemas"]["MentorInfoDto"];
+            /** @description Send goals or the legacy goalDescription field. */
+            goals?: string[];
         };
         RefreshRequest: {
             /** Format: uuid */
@@ -1656,6 +1661,11 @@ export interface components {
          * @enum {integer}
          */
         UserRole: 0 | 1 | 2;
+        SubmitApplication: {
+            /** Format: uuid */
+            mentorId: string;
+            letter?: string | null;
+        };
     };
     responses: never;
     parameters: never;
