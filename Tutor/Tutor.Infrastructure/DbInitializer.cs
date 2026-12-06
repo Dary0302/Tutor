@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,45 +11,23 @@ public static class DbInitializer
     public static async Task SeedAsync(IServiceProvider serviceProvider)
     {
         var logger = serviceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbInitializer");
-        
-        var dbContext = serviceProvider.GetRequiredService<TutorDbContext>();
-        
-        var passwordHasher = serviceProvider.GetRequiredService<IPasswordHasher<User>>();
-
+        var db = serviceProvider.GetRequiredService<TutorDbContext>();
         var config = serviceProvider.GetRequiredService<IConfiguration>();
-        var curatorEmail = config["SeedData:CuratorEmail"];
-        var curatorPassword = config["SeedData:CuratorPassword"];
-        
-        var tempUser = new User 
-        { 
-            Id = Guid.NewGuid(),
-            Email = curatorEmail, 
-            Role = UserRole.Tutor, 
-            PasswordHash = "Temp" 
-        };
-        var passwordHash = BCrypt.Net.BCrypt.HashPassword(curatorPassword);
-
-        var existingUser = await dbContext.Users
-            .IgnoreQueryFilters()
-            .FirstOrDefaultAsync(u => u.Email == curatorEmail);
-
-        if (existingUser == null)
+        var email = config["SeedData:CuratorEmail"];
+        var password = config["SeedData:CuratorPassword"];
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
-            logger.LogInformation("Куратор не найден. Создаем...");
-
-            var curator = new User
-            {
-                Id = tempUser.Id,
-                Email = curatorEmail,
-                Role = UserRole.Tutor,
-                DeletedAt = null,
-                PasswordHash = passwordHash 
-            };
-
-            dbContext.Users.Add(curator);
-            await dbContext.SaveChangesAsync();
-
-            logger.LogInformation("Куратор успешно создан.");
+            logger.LogWarning("Curator seed credentials are not configured");
+            return;
         }
+
+        if (await db.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == email)) return;
+        db.Users.Add(new User
+        {
+            Id = Guid.NewGuid(), Email = email, Role = UserRole.Tutor,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password)
+        });
+        await db.SaveChangesAsync();
+        logger.LogInformation("Куратор успешно создан.");
     }
 }

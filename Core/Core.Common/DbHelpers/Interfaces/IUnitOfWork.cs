@@ -1,12 +1,11 @@
-﻿using System.Data;
-using Npgsql;
+﻿using Npgsql;
 
 namespace Core.Common.DbHelpers.Interfaces;
 
 public interface IUnitOfWork : IAsyncDisposable
 {
-    NpgsqlConnection Connection { get; }
-    NpgsqlTransaction Transaction { get; }
+    NpgsqlConnection? Connection { get; }
+    NpgsqlTransaction? Transaction { get; }
     
     NpgsqlConnection CurrentConnection { get; }
     NpgsqlTransaction CurrentTransaction { get; }

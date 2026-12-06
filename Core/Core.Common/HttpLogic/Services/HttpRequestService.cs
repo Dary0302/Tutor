@@ -4,7 +4,7 @@ using Core.Common.HttpLogic.Services.Interfaces;
 
 namespace Core.Common.HttpLogic.Services;
 
-internal class HttpRequestService : IHttpRequestService
+internal sealed class HttpRequestService : IHttpRequestService
 {
     private readonly IHttpConnectionService httpConnectionService;
     private readonly IEnumerable<IUnpackerHttpResponse> responseUnpackerList;
@@ -68,7 +68,7 @@ internal class HttpRequestService : IHttpRequestService
             $"Couldn't find an {nameof(IUnpackerHttpResponse)} for working with ContentType = {contentType}.");
     }
 
-    private HttpContent PackContent(object body, string contentType)
+    private HttpContent PackContent(object? body, string contentType)
     {
         foreach (var contentPacker in contentPackerList)
             if (contentPacker.ContentType == contentType)

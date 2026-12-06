@@ -24,7 +24,6 @@ public sealed class QuestionnaireServiceTests
         Assert.That((await service.SaveAsync(owner, role, first, default)).IsSuccess, Is.True);
 
         var edit = Form(mentor, skill: "SQL");
-        // Adjacent windows and the same hours on another day are valid, regardless of input order.
         edit.Availability.AddRange([Window(DayOfWeek.Monday, 12, 14), Window(DayOfWeek.Tuesday, 10, 12), Window(DayOfWeek.Monday, 10, 12)]);
         Assert.That((await service.SaveAsync(owner, role, edit, default)).IsSuccess, Is.True);
         var saved = (await service.GetAsync(owner, default)).Value;

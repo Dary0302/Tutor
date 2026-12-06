@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Tutor.Application.Auth;
 using Tutor.Domain.Users;
 
 namespace Tutor.Infrastructure.Users;
@@ -41,7 +42,6 @@ internal sealed class UserRepository(TutorDbContext db) : IUserRepository
         var newHash = HashToken(newToken);
         var session = db.Users.Where(u => u.RefreshTokenHash == oldHash && u.RefreshTokenExpiresAt > DateTimeOffset.UtcNow);
 
-        // Keep the updated row locked until we have read the owner of the new token.
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (await SetRefreshTokenAsync(session, newHash, cancellationToken) == 0)
             return null;
@@ -57,6 +57,5 @@ internal sealed class UserRepository(TutorDbContext db) : IUserRepository
             .SetProperty(u => u.RefreshTokenExpiresAt, u => DateTimeOffset.UtcNow.AddDays(30))
             .SetProperty(u => u.UpdatedAt, u => DateTimeOffset.UtcNow), cancellationToken);
 
-    // PostgreSQL's uuid_send uses network byte order for the hashes already stored in Users.
     private static byte[] HashToken(Guid token) => SHA256.HashData(token.ToByteArray(bigEndian: true));
 }

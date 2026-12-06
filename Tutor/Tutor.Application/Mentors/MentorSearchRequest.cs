@@ -2,6 +2,7 @@ namespace Tutor.Application.Mentors;
 
 public sealed class MentorSearchRequest
 {
+    public Domain.Questionnaires.CommunicationFormat? CommunicationFormat { get; init; }
     public Guid[] SkillIds { get; init; } = [];
     public int? MinYearsExperience { get; init; }
     public int? MaxYearsExperience { get; init; }

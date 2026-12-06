@@ -4,13 +4,13 @@ using Amazon.S3.Model;
 using Carbon.Storage;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Tutor.Domain.Articles;
+using Tutor.Application.Articles;
 using DeleteObjectRequest = Amazon.S3.Model.DeleteObjectRequest;
 using PutObjectRequest = Amazon.S3.Model.PutObjectRequest;
 
 namespace Tutor.Infrastructure.Articles;
 
-public sealed class S3Repository : IS3Repository
+internal sealed class S3Repository : IS3Repository
 {
     private readonly IAmazonS3 s3;
     private readonly StorageOptions options;
@@ -26,11 +26,8 @@ public sealed class S3Repository : IS3Repository
         this.logger = logger;
     }
 
-    public async Task<string> UploadAsync(
-        Guid articleId, string markdown, CancellationToken ct = default)
+    public async Task UploadAsync(string key, string markdown, CancellationToken ct)
     {
-        var key = BuildKey(articleId);
-
         var request = new PutObjectRequest
         {
             BucketName = options.BucketName,
@@ -42,12 +39,11 @@ public sealed class S3Repository : IS3Repository
         try
         {
             await s3.PutObjectAsync(request, ct);
-            logger.LogInformation("Uploaded article {ArticleId} to S3 as {Key}", articleId, key);
-            return key;
+            logger.LogInformation("Uploaded article {Key}", key);
         }
         catch (AmazonS3Exception ex)
         {
-            logger.LogError(ex, "S3 upload failed for article {ArticleId}", articleId);
+            logger.LogError(ex, "S3 upload failed for article {Key}", key);
             throw new StorageException("Не удалось загрузить статью в хранилище", ex);
         }
     }
@@ -67,21 +63,15 @@ public sealed class S3Repository : IS3Repository
             await s3.DeleteObjectAsync(request, ct);
             logger.LogInformation("Deleted S3 object {Key}", key);
         }
-        catch (AmazonS3Exception ex)
+        catch (AmazonS3Exception ex) when (ex.StatusCode == HttpStatusCode.NotFound)
         {
-            if (ex.StatusCode == HttpStatusCode.NotFound)
-            {
-                logger.LogWarning("S3 object {Key} not found on delete", key);
-                return;
-            }
-            logger.LogError(ex, "S3 delete failed for {Key}", key);
-            throw new StorageException("Не удалось удалить статью из хранилища", ex);
+            logger.LogDebug("S3 object {Key} was already absent", key);
         }
     }
     
     public string GetPreSignedUrl(string s3Key)
     {
-        if (string.IsNullOrWhiteSpace(s3Key)) return null;
+        ArgumentException.ThrowIfNullOrWhiteSpace(s3Key);
 
         var request = new GetPreSignedUrlRequest
         {
@@ -95,5 +85,4 @@ public sealed class S3Repository : IS3Repository
         return s3.GetPreSignedURL(request);
     }
 
-    private static string BuildKey(Guid articleId) => $"articles/{articleId:N}.md";
 }

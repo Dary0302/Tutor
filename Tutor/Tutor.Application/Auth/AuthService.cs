@@ -5,7 +5,7 @@ using BCryptHash = BCrypt.Net.BCrypt;
 
 namespace Tutor.Application.Auth;
 
-public sealed class AuthService(IUserRepository users, IAccessTokenIssuer accessTokens)
+internal sealed class AuthService(IUserRepository users, IAccessTokenIssuer accessTokens) : IAuthService
 {
     private const string EmailAlreadyInUseMessage = "Email already in use";
     private const string InvalidCredentialsMessage = "Invalid email or password";
@@ -13,6 +13,7 @@ public sealed class AuthService(IUserRepository users, IAccessTokenIssuer access
 
     public async Task<Result> RegisterAsync(string email, string password, UserRole role, CancellationToken cancellationToken)
     {
+        if (role is not (UserRole.Student or UserRole.Mentor)) return Result.Fail(AppError.Forbidden());
         var user = new User
         {
             Id = Guid.NewGuid(),

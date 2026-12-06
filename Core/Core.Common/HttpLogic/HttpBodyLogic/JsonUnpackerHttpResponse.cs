@@ -5,7 +5,7 @@ using Newtonsoft.Json.Serialization;
 
 namespace Core.Common.HttpLogic.HttpBodyLogic;
 
-internal class JsonUnpackerHttpResponse : IUnpackerHttpResponse
+internal sealed class JsonUnpackerHttpResponse : IUnpackerHttpResponse
 {
     public string ContentType => MediaTypeNames.Application.Json;
     

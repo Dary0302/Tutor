@@ -2,7 +2,7 @@ using FluentResults;
 
 namespace Tutor.Application.Mentors;
 
-public sealed class MentorSearchService(
+internal sealed class MentorSearchService(
     IMentorSearchRepository mentorSearchRepository,
     IMentorCompatibilityService compatibilityService) : IMentorSearchService
 {

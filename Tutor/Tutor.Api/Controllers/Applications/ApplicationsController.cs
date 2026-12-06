@@ -1,119 +1,73 @@
+using Core.Common.Errors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Tutor.Domain.Applications;
-using Tutor.Domain.Questionnaires;
+using Tutor.Application.Applications;
+using Tutor.Domain.Users;
 
 namespace Tutor.Controllers.Applications;
 
-[ApiController]
-[Route("api/applications")]
-public sealed class ApplicationsController(IAppService service): TutorControllerBase
+[ApiController, Authorize, Route("api/applications")]
+public sealed class ApplicationsController(IApplicationService service) : TutorControllerBase
 {
-    [HttpPost]
-    [Authorize(Roles = "Student")]
-    public async Task<ActionResult<AppDetailDto>> Create(
-        [FromBody] Guid mentorId, CancellationToken cancellationToken)
+    [HttpPost, Authorize(Roles = "Student")]
+    [ProducesResponseType<ApplicationCreated>(StatusCodes.Status201Created)]
+    public async Task<ActionResult<ApplicationCreated>> Create(SubmitApplication input, CancellationToken ct)
     {
-        var studentId = GetIdAuthorizedUser();
-
-        var newApplication = await service.CreateApplication(studentId, mentorId, cancellationToken);
-        return Reply(StatusCodes.Status201Created, "created", newApplication);
+        var result = await service.CreateAsync(GetIdAuthorizedUser(), input, ct);
+        if (result.IsFailed) return result.ToResult().ToActionResult();
+        return StatusCode(201, new ApplicationCreated("created", 201, result.Value));
     }
 
-    [HttpDelete]
-    [Authorize(Roles = "Student")]
-    public async Task<ActionResult<AppDetailDto>> Delete([FromQuery] Guid id, CancellationToken cancellationToken)
+    [HttpDelete, Authorize(Roles = "Student")]
+    public Task<IActionResult> Delete(Guid id, CancellationToken ct) => Change(id, Decision.Cancel, null, ct);
+
+    [HttpGet, Authorize(Roles = "Student")]
+    public Task<ActionResult<ApplicationList>> Students(CancellationToken ct) => List(false, ct);
+
+    [HttpGet("mentor/get"), Authorize(Roles = "Mentor")]
+    public Task<ActionResult<ApplicationList>> Incoming(CancellationToken ct) => List(false, ct);
+
+    [HttpGet("mentor/old/get"), Authorize(Roles = "Mentor")]
+    public Task<ActionResult<ApplicationList>> History(CancellationToken ct) => List(true, ct);
+
+    [HttpGet("tutor/get"), Authorize(Roles = "Tutor")]
+    public Task<ActionResult<ApplicationList>> Queue(CancellationToken ct) => List(false, ct);
+
+    private async Task<ActionResult<ApplicationList>> List(bool old, CancellationToken ct)
     {
-        await service.DeleteAsync(id, cancellationToken);
-        return Reply(StatusCodes.Status204NoContent, "Deleted");
+        var role = GetRoleAuthorizedUser().Value;
+        var items = await service.ListAsync(GetIdAuthorizedUser(), role, old, ct);
+        return Ok(role == UserRole.Tutor
+            ? new ApplicationList("", 200, null, items)
+            : new ApplicationList("", 200, items, null));
     }
 
-    [HttpGet]
-    [Authorize(Roles = "Student")]
-    public async Task<ActionResult<List<AppListDto>>> Get(CancellationToken cancellationToken)
-    {
-        var studentId = GetIdAuthorizedUser();
+    [HttpPut("mentor/consent"), Authorize(Roles = "Mentor")]
+    public Task<IActionResult> Accept(Guid id, CancellationToken ct) => Change(id, Decision.Accept, null, ct);
 
-        var result = await service.GetStudentsApplication(studentId, cancellationToken);
-        if (result.Count == 0)
-        {
-            return NotFound();
-        }
-        return Reply(StatusCodes.Status200OK, "", null, result);
-    }
+    [HttpPut("tutor/consent"), Authorize(Roles = "Tutor")]
+    public Task<IActionResult> Approve(Guid id, CancellationToken ct,
+        [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] DecisionText? input = null)
+        => Change(id, Decision.Accept, input?.Text, ct);
 
-    [HttpGet("mentor/get")]
-    [Authorize(Roles = "Mentor")]
-    public async Task<ActionResult<List<AppListDto>>> GetNewMentorApplications(CancellationToken cancellationToken)
-    {
-        var mentorId = GetIdAuthorizedUser();
+    [HttpPut("mentor/refusal"), Authorize(Roles = "Mentor")]
+    public Task<IActionResult> Decline(PlaceApproveRequest request, CancellationToken ct) =>
+        Change(request.Id, Decision.Decline, request.ReasonForRefusal, ct);
 
-        var result = await service.GetNewMentorsApplication(mentorId, cancellationToken);
-        if (result.Count == 0)
-        {
-            return NotFound();
-        }
-        return Reply(StatusCodes.Status200OK, "", null, result);
-    }
-    
-    [HttpGet("mentor/old/get")]
-    [Authorize(Roles = "Mentor")]
-    public async Task<ActionResult<List<AppListDto>>> GetOldMentorApplications(CancellationToken cancellationToken)
-    {
-        var mentorId = GetIdAuthorizedUser();
+    [HttpPut("tutor/refusal"), Authorize(Roles = "Tutor")]
+    public Task<IActionResult> Reject(PlaceApproveRequest request, CancellationToken ct) =>
+        Change(request.Id, Decision.Decline, request.ReasonForRefusal, ct);
 
-        var result = await service.GetOldMentorsApplication(mentorId, cancellationToken);
-        if (result.Count == 0)
-        {
-            return NotFound();
-        }
-        return Reply(StatusCodes.Status200OK, "", null, result);
-    }
+    [HttpPut("{id:guid}/question"), Authorize(Roles = "Mentor")]
+    public Task<IActionResult> Ask(Guid id, DecisionText input, CancellationToken ct) => Change(id, Decision.Ask, input.Text, ct);
 
-    [HttpPut("mentor/consent")]
-    [Authorize(Roles = "Mentor")]
-    public async Task<ActionResult> MentorPlaceConsent(Guid id, CancellationToken cancellationToken)
-    {
-        await service.MentorPlaceApprove(id, true, null, cancellationToken);
-        return Reply(StatusCodes.Status200OK, "Approved");
-    }
-    
-    [HttpPut("mentor/refusal")]
-    [Authorize(Roles = "Mentor")]
-    public async Task<ActionResult> MentorPlaceRefusal(PlaceApproveRequest request, CancellationToken cancellationToken)
-    {
-        await service.MentorPlaceApprove(request.Id, false, request.ReasonForRefusal, cancellationToken);
-        return Reply(StatusCodes.Status200OK, "Approved");
-    }
-    
-    [HttpGet("tutor/get")]
-    [Authorize(Roles = "Tutor")]
-    public async Task<ActionResult<List<AppListForTutorDto>>> GetTutorApplications(CancellationToken cancellationToken)
-    {
-        var result = await service.GetAllUnprocessedApps(cancellationToken);
-        if (result.Count == 0)
-        {
-            return NotFound();
-        }
-        return Reply(StatusCodes.Status200OK, "", null, null, result);
-    }
+    [HttpPut("{id:guid}/answer"), Authorize(Roles = "Student")]
+    public Task<IActionResult> Answer(Guid id, DecisionText input, CancellationToken ct) => Change(id, Decision.Answer, input.Text, ct);
 
-    [HttpPut("tutor/consent")]
-    [Authorize(Roles = "Tutor")]
-    public async Task<ActionResult> TutorPlaceConsent(Guid id, CancellationToken cancellationToken)
+    private async Task<IActionResult> Change(Guid id, Decision action, string? text, CancellationToken ct)
     {
-        await service.TutorPlaceApprove(id, true, null, cancellationToken);
-        return Reply(StatusCodes.Status200OK, "Approved");;
+        var result = await service.DecideAsync(id, GetIdAuthorizedUser(), GetRoleAuthorizedUser().Value, action, text, ct);
+        if (result.IsFailed) return result.ToActionResult();
+        return action == Decision.Cancel ? NoContent() : Ok(new ApplicationUpdated("Updated", 200));
     }
-    
-    [HttpPut("tutor/refusal")]
-    [Authorize(Roles = "Tutor")]
-    public async Task<ActionResult> TutorPlaceRefusal(PlaceApproveRequest request, CancellationToken cancellationToken)
-    {
-        await service.TutorPlaceApprove(request.Id, false, request.ReasonForRefusal, cancellationToken);
-        return Reply(StatusCodes.Status200OK, "Approved");;
-    }
-    
-    private ObjectResult Reply(int status, string message, AppDetailDto? appDetail = null, List<AppListDto>? listApp = null, List<AppListForTutorDto>? listForTutorApp = null) =>
-        StatusCode(status, new AppResponse(message, status, appDetail, listApp, listForTutorApp));
 }

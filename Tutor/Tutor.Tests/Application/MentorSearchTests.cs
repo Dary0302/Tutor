@@ -35,7 +35,6 @@ public sealed class MentorSearchTests
             HoursPerWeek = 2, CommunicationFormat = CommunicationFormat.Online
         }).Compile();
 
-        // 40 * 1/16 + 20 + 20 + 10 + 10 = 62.5, which must become 63 in both runtimes.
         Assert.That(score(mentor).Compatibility, Is.EqualTo(63));
     }
 
@@ -66,7 +65,7 @@ public sealed class MentorSearchTests
     private static Questionnaire Mentor() => new()
     {
         UserId = Guid.NewGuid(), FirstName = "Ирина", LastName = "Ли", City = "Пермь", Education = "Вуз",
-        GoalDescription = "Обучать", MonthsNumberMin = 1, MonthsNumberMax = 3, HoursNumberWeek = 2,
+        Goals = ["Обучать"], MonthsNumberMin = 1, MonthsNumberMax = 3, HoursNumberWeek = 2,
         CommunicationFormat = CommunicationFormat.Hybrid
     };
 

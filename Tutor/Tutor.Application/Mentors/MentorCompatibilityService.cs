@@ -3,7 +3,7 @@ using Tutor.Domain.Questionnaires;
 
 namespace Tutor.Application.Mentors;
 
-public sealed class MentorCompatibilityService : IMentorCompatibilityService
+internal sealed class MentorCompatibilityService : IMentorCompatibilityService
 {
     private const decimal SkillsWeight = 40m;
     private const decimal DaysWeight = 20m;
@@ -27,8 +27,8 @@ public sealed class MentorCompatibilityService : IMentorCompatibilityService
         {
             Mentor = mentor,
             Compatibility = Math.Floor(100m / totalWeight * (
-                SkillsWeight * mentor.Skills.Count(s => skills.Contains(s.SkillId)) / skillCount +
-                DaysWeight * mentor.Availability.Where(a => days.Contains(a.DayOfWeek))
+                SkillsWeight * mentor.Skills.Count(s => Enumerable.Contains(skills, s.SkillId)) / skillCount +
+                DaysWeight * mentor.Availability.Where(a => Enumerable.Contains(days, a.DayOfWeek))
                     .Select(a => a.DayOfWeek).Distinct().Count() / dayCount +
                 (mentor.MonthsNumberMin <= preferences.MaxMonths && mentor.MonthsNumberMax >= preferences.MinMonths ? DurationWeight : 0m) +
                 (mentor.HoursNumberWeek >= preferences.HoursPerWeek ? HoursWeight : 0m) +

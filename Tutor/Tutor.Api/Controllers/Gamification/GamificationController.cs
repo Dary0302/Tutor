@@ -9,7 +9,7 @@ namespace Tutor.Controllers.Gamification;
 [ApiController]
 [Authorize(Roles = nameof(UserRole.Student) + "," + nameof(UserRole.Mentor))]
 [Route("api/gamification")]
-public sealed class GamificationController(GamificationService service) : TutorControllerBase
+public sealed class GamificationController(IGamificationService service) : TutorControllerBase
 {
     [HttpGet("leaderboards/students")]
     public async Task<ActionResult<IReadOnlyList<LeaderboardEntryDto>>> Students([FromQuery] LeaderboardRequest request,

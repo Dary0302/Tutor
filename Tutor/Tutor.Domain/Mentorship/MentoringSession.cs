@@ -2,6 +2,7 @@ namespace Tutor.Domain.Mentorship;
 
 public sealed class MentoringSession
 {
+    public string? Comment { get; set; }
     public Guid Id { get; init; } = Guid.NewGuid();
     public required DateTimeOffset StartsAt { get; set; }
     public required DateTimeOffset EndsAt { get; set; }

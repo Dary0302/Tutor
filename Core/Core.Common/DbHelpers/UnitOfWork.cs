@@ -14,17 +14,11 @@ public class UnitOfWork(IPostgresConnectionFactory connectionFactory) : IUnitOfW
     public NpgsqlTransaction CurrentTransaction =>
         Transaction ?? throw new InvalidOperationException("No active transaction");
     
-    private bool HasActiveTransaction =>
-        Transaction is not null;
-    
-    private bool HasActiveConnection =>
-        Connection is not null;
-    
     public async Task BeginTransactionAsync()
     {
-        if (HasActiveTransaction)
+        if (Transaction is not null)
             throw new InvalidOperationException("Transaction is already started");
-        if (HasActiveConnection)
+        if (Connection is not null)
             throw new InvalidOperationException("Connection is already started");
         Connection = connectionFactory.GetConnection();
         await Connection.OpenAsync();
@@ -43,14 +37,7 @@ public class UnitOfWork(IPostgresConnectionFactory connectionFactory) : IUnitOfW
         await CleanupAsync();
     }
     
-    public async ValueTask DisposeAsync()
-    {
-        if (HasActiveTransaction)
-            await Transaction.DisposeAsync();
-
-        if (HasActiveConnection)
-            await Connection.DisposeAsync();
-    }
+    public ValueTask DisposeAsync() => CleanupAsync();
     
     public async Task ExecuteInTransaction(Func<Task> action)
     {
@@ -68,7 +55,7 @@ public class UnitOfWork(IPostgresConnectionFactory connectionFactory) : IUnitOfW
         await CommitTransactionAsync();
     }
     
-    private async Task CleanupAsync()
+    private async ValueTask CleanupAsync()
     {
         if (Transaction is not null)
         {

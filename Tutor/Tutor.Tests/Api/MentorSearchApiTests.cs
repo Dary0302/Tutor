@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using FluentResults;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -13,7 +14,6 @@ using Tutor.Application.Auth;
 using Tutor.Application.Mentors;
 using Tutor.Controllers.Mentors;
 using Tutor.Domain.Users;
-using FluentResults;
 
 namespace Tutor.Tests.Api;
 

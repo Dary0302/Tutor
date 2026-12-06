@@ -22,7 +22,7 @@ export const handlers = [
   http.get('*/api/comparison', ({ request }) => {
     const id = new URL(request.url).searchParams.get('id');
     return id?.startsWith('22222222-')
-      ? HttpResponse.json(mentorQuestionnaireFixture)
+      ? HttpResponse.json([mentorQuestionnaireFixture])
       : new HttpResponse(null, { status: 404 });
   }),
   http.get('*/api/mentors', ({ request }) => {

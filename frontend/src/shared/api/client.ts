@@ -19,7 +19,6 @@ export type MentorSearchQuery = NonNullable<
   paths['/api/mentors']['get']['parameters']['query']
 >;
 
-// Paths are generated from the imported Tutor.Api contract; never edit them manually.
 export function createApiClient(
   baseUrl = config.apiBaseUrl || globalThis.location.origin,
   authorization?: { token: () => string | null; renew: () => Promise<void> },
@@ -39,9 +38,9 @@ export function createApiClient(
     },
   });
   return {
-    async createApplication(mentorId: string) {
+    async createApplication(mentorId: string, letter?: string) {
       const r = await client.POST('/api/applications', {
-        body: mentorId,
+        body: { mentorId, ...(letter && { letter }) },
         parseAs: 'text',
       });
       return createdApplicationSchema.parse(
@@ -159,13 +158,13 @@ export function createApiClient(
     },
     async mentorQuestionnaire(id: string, signal?: AbortSignal) {
       const r = await client.GET('/api/comparison', {
-        params: { query: { id } },
+        params: { query: { id: [id] } },
         ...(signal && { signal }),
         parseAs: 'text',
       });
-      return mentorQuestionnaireSchema.parse(
-        decodeResponse(r.response, r.data ?? r.error),
-      );
+      return z
+        .tuple([mentorQuestionnaireSchema])
+        .parse(decodeResponse(r.response, r.data ?? r.error))[0];
     },
     async saveQuestionnaire(
       body: components['schemas']['QuestionnaireFormDto'],

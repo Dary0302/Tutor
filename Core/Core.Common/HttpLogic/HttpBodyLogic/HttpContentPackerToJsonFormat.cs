@@ -6,7 +6,7 @@ using Newtonsoft.Json.Linq;
 
 namespace Core.Common.HttpLogic.HttpBodyLogic;
 
-internal class HttpContentPackerToJsonFormat : IHttpContentPacker
+internal sealed class HttpContentPackerToJsonFormat : IHttpContentPacker
 {
     public string ContentType => MediaTypeNames.Application.Json;
     
@@ -16,7 +16,7 @@ internal class HttpContentPackerToJsonFormat : IHttpContentPacker
         NullValueHandling = NullValueHandling.Ignore,
     };
     
-    public HttpContent PackContent(object body)
+    public HttpContent PackContent(object? body)
     {
         if (body is string stringBody)
         {

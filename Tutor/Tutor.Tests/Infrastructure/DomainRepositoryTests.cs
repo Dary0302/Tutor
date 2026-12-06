@@ -5,14 +5,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
 using NUnit.Framework;
+using Tutor.Application.Auth;
 using Tutor.Application.Configurations;
 using Tutor.Application.Mentors;
 using Tutor.Application.Questionnaires;
+using Tutor.Application.Repositories;
 using Tutor.Domain.Articles;
 using Tutor.Domain.Billing;
 using Tutor.Domain.Mentorship;
 using Tutor.Domain.Questionnaires;
-using Tutor.Domain.Repositories;
 using Tutor.Domain.Users;
 using Tutor.Infrastructure.Configurations;
 using Tutor.Infrastructure.Migrations;
@@ -86,7 +87,7 @@ public sealed partial class DomainRepositoryTests
         var questionnaire = new Questionnaire
         {
             UserId = await CreateUser(UserRole.Mentor), FirstName = "Ирина", LastName = "Ли",
-            City = "Пермь", Education = "Университет", GoalDescription = "Обучать",
+            City = "Пермь", Education = "Университет", Goals = ["Обучать"],
             CommunicationFormat = CommunicationFormat.Hybrid, MonthsNumberMin = 1, MonthsNumberMax = 3, HoursNumberWeek = 4
         };
         await Repository<Questionnaire>().AddAsync(questionnaire);
@@ -207,6 +208,8 @@ public sealed partial class DomainRepositoryTests
         Assert.That((await service.SaveAsync(mentor, UserRole.Mentor, edit, default)).IsSuccess, Is.True);
         Assert.That((await Repository<Questionnaire>().ListAsync(q => q.UserId == mentor)).Single().Id, Is.EqualTo(original.Id));
         var saved = (await service.GetAsync(mentor, default)).Value;
+        Assert.That(saved.Goals, Is.EqualTo(new[] { edit.GoalDescription }));
+        Assert.That(saved.GoalDescription, Is.EqualTo(edit.GoalDescription));
         Assert.That(saved.Availability, Is.Empty);
         Assert.That(saved.Skills.Single().Name, Is.EqualTo("Другой навык"));
         Assert.That(saved.TeacherInfo?.MaxStudents, Is.EqualTo(2));
@@ -251,7 +254,6 @@ public sealed partial class DomainRepositoryTests
                 QuestionnaireId = mentor.Id, DayOfWeek = DayOfWeek.Monday,
                 StartTime = new(10, 0), EndTime = new(12, 0)
             });
-            // This mentor is the only fully compatible match; ranking must happen before LIMIT.
             mentor.HoursNumberWeek = i == 11 ? 2 : 1.5m;
             await Repository<Questionnaire>().AddAsync(mentor);
             mentorIds.Add(mentor.UserId);
@@ -299,7 +301,7 @@ public sealed partial class DomainRepositoryTests
     private static Questionnaire SearchQuestionnaire(Guid userId) => new()
     {
         UserId = userId, FirstName = "Ирина", LastName = "Ли", City = "Пермь", Education = "Вуз",
-        GoalDescription = "Учиться", MonthsNumberMin = 1, MonthsNumberMax = 3,
+        Goals = ["Учиться"], MonthsNumberMin = 1, MonthsNumberMax = 3,
         HoursNumberWeek = 2, CommunicationFormat = CommunicationFormat.Online
     };
 

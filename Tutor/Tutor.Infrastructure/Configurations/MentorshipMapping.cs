@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Tutor.Domain.Mentorship;
-using Tutor.Domain.Users;
 using Tutor.Domain.Questionnaires;
+using Tutor.Domain.Users;
 
 namespace Tutor.Infrastructure.Configurations;
 

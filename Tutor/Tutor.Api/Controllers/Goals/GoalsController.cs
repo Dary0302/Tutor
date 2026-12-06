@@ -59,6 +59,14 @@ public sealed class GoalsController(IGoalService service, IGoalProgressService p
     public async Task<ActionResult<GoalDto>> Confirm(Guid goalId, CancellationToken ct) =>
         (await service.ConfirmAsync(GetIdAuthorizedUser(), goalId, ct)).ToActionResult();
 
+    [HttpPatch("{goalId:guid}"), Authorize(Roles = "Mentor")]
+    public async Task<ActionResult<GoalDto>> Update(Guid goalId, EditGoal input, CancellationToken ct) =>
+        (await service.UpdateAsync(GetIdAuthorizedUser(), goalId, input, ct)).ToActionResult();
+
+    [HttpPost("{goalId:guid}/return"), Authorize(Roles = "Mentor")]
+    public async Task<ActionResult<GoalDto>> Return(Guid goalId, ReturnGoal input, CancellationToken ct) =>
+        (await service.ReturnAsync(GetIdAuthorizedUser(), goalId, input, ct)).ToActionResult();
+
     [HttpDelete("{goalId:guid}")]
     [Authorize(Roles = nameof(UserRole.Mentor))]
     public async Task<IActionResult> Cancel(Guid goalId, CancellationToken ct) =>

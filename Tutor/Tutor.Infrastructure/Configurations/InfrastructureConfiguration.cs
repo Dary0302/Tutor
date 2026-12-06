@@ -3,19 +3,20 @@ using Amazon.S3;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Tutor.Application.Questionnaires;
-using Tutor.Application.Mentors;
-using Tutor.Domain.Applications;
+using Tutor.Application.Applications;
+using Tutor.Application.Articles;
+using Tutor.Application.Auth;
 using Tutor.Application.Gamification;
 using Tutor.Application.Goals;
+using Tutor.Application.Mentors;
+using Tutor.Application.Mentorship;
+using Tutor.Application.Questionnaires;
+using Tutor.Application.Repositories;
 using Tutor.Application.Sessions;
-using Tutor.Domain.Billing;
 using Tutor.Domain.Articles;
+using Tutor.Domain.Billing;
 using Tutor.Domain.Mentorship;
 using Tutor.Domain.Questionnaires;
-using Tutor.Domain.Repositories;
-using Tutor.Domain.Users;
-using Tutor.Infrastructure.Application;
 using Tutor.Infrastructure.Articles;
 using Tutor.Infrastructure.Repositories;
 using Tutor.Infrastructure.Users;
@@ -31,13 +32,15 @@ public static class InfrastructureConfiguration
 
         services.AddDbContextFactory<TutorDbContext>(options => options.UseNpgsql(connectionString));
 
-        services.AddSingleton<IAmazonS3>(sp =>
+        services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.SectionName));
+        services.AddSingleton<IAmazonS3>(_ =>
         {
             var config = new AmazonS3Config
             {
-                ServiceURL = "https://s3.yandexcloud.net",
-                AuthenticationRegion = "ru-central1",
+                ServiceURL = configuration["Storage:ServiceUrl"] ?? "https://s3.yandexcloud.net",
+                AuthenticationRegion = configuration["Storage:Region"] ?? "ru-central1",
                 ForcePathStyle = true,
+                MaxErrorRetry = 0,
             };
 
             var credentials = new BasicAWSCredentials(
@@ -45,18 +48,20 @@ public static class InfrastructureConfiguration
                 configuration["Storage:SecretKey"]);
 
             return new AmazonS3Client(credentials, config);
-
         });
 
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IQuestionnaireRepository, QuestionnaireRepository>();
-        services.AddScoped<IMentorSearchRepository, MentorSearchRepository>();
         services.AddScoped<IArticleRepository, ArticleRepository>();
-        services.AddScoped<IS3Repository, S3Repository>();
-        services.AddScoped<IAppRepository, AppRepository>();
-        services.AddScoped<IGoalRepository, GoalRepository>();
         services.AddScoped<IGamificationRepository, GamificationRepository>();
+        services.AddScoped<IGoalRepository, GoalRepository>();
+        services.AddScoped<IMentorSearchRepository, MentorSearchRepository>();
+        services.AddScoped<IPairRepository, PairRepository>();
+        services.AddScoped<IProfileRepository, ProfileRepository>();
+        services.AddScoped<IQuestionnaireRepository, QuestionnaireRepository>();
+        services.AddScoped<IRequestRepository, RequestRepository>();
+        services.AddScoped<IS3Repository, S3Repository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
+        services.AddScoped<ITicketRepository, TicketRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
 
         services.AddGuidRepository<Skill>();
         services.AddGuidRepository<Questionnaire>();
@@ -64,7 +69,6 @@ public static class InfrastructureConfiguration
         services.AddGuidRepository<AvailabilitySlot>();
         services.AddGuidRepository<AccountTransaction>();
         services.AddGuidRepository<Article>();
-        services.AddGuidRepository<App>();
         services.AddGuidRepository<MentorshipRequest>();
         services.AddGuidRepository<MentorshipPair>();
         services.AddGuidRepository<LearningGoal>();

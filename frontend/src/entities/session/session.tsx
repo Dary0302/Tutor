@@ -7,6 +7,24 @@ import { z } from 'zod';
 
 export const SESSION_KEY = 'kurator.session.v1';
 const storedSession = z.object({ refreshToken: z.uuid(), sessionId: z.uuid() });
+
+function createSessionId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join('-');
+}
+
 export class SessionService {
   constructor(private onEnded: () => void = () => {}) {}
   private access: string | null = null;
@@ -36,8 +54,8 @@ export class SessionService {
         JSON.stringify({
           refreshToken: session.refreshToken,
           sessionId: newLogin
-            ? crypto.randomUUID()
-            : (this.read()?.sessionId ?? crypto.randomUUID()),
+            ? createSessionId()
+            : (this.read()?.sessionId ?? createSessionId()),
         }),
       );
     } catch {
@@ -66,7 +84,6 @@ export class SessionService {
       return await this.api.profile();
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        this.logout();
         return null;
       }
       throw error;
@@ -75,7 +92,7 @@ export class SessionService {
   renew(): Promise<void> {
     if (this.pending) return this.pending;
     const generation = this.generation;
-    const action = async () => {
+    const action = async (retry = true): Promise<void> => {
       const refresh = this.read();
       if (!refresh) throw new ApiError(401, 'Войдите в аккаунт.');
       try {
@@ -91,17 +108,20 @@ export class SessionService {
           error instanceof ApiError &&
           error.status === 401 &&
           this.generation === generation
-        )
-          this.logout();
+        ) {
+          const current = this.read();
+          if (current?.sessionId === refresh.sessionId) {
+            if (current.refreshToken === refresh.refreshToken) this.logout();
+            else if (retry) return action(false);
+          }
+        }
         throw error;
       }
     };
     this.pending = (async () => {
-      if (!navigator.locks)
-        throw new Error(
-          'Браузер не поддерживает безопасное обновление сессии между вкладками.',
-        );
-      await navigator.locks.request(SESSION_KEY, action);
+      if (navigator.locks)
+        await navigator.locks.request(SESSION_KEY, () => action());
+      else await action();
     })().finally(() => {
       this.pending = null;
     });

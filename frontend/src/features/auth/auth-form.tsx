@@ -129,9 +129,6 @@ export function AuthForm({
             <label className="auth__check">
               <input type="checkbox" checked disabled /> Запомнить меня
             </label>
-            <button className="text-button" type="button" disabled>
-              Забыли пароль?
-            </button>
           </div>
         )}
         {message && (

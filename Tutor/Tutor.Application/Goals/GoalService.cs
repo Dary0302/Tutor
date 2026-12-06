@@ -5,7 +5,7 @@ using Tutor.Domain.Mentorship;
 
 namespace Tutor.Application.Goals;
 
-public sealed class GoalService(IGoalRepository repository, IMapper mapper,
+internal sealed class GoalService(IGoalRepository repository, IMapper mapper,
     IGoalWorkflowService workflow, TimeProvider timeProvider) : IGoalService
 {
     public Task<GoalPage<GoalDto>> ListAsync(Guid userId, GoalListRequest request, CancellationToken ct) =>
@@ -59,6 +59,54 @@ public sealed class GoalService(IGoalRepository repository, IMapper mapper,
 
     public Task<Result<GoalDto>> ConfirmAsync(Guid mentorId, Guid goalId, CancellationToken ct) =>
         ChangeAsync(mentorId, goalId, true, workflow.Confirm, ct);
+
+    public async Task<Result<GoalDto>> UpdateAsync(Guid mentorId, Guid goalId, EditGoal input, CancellationToken ct)
+    {
+        await using var edit = await repository.EditGoalAsync(mentorId, goalId, ct);
+        if (edit?.Goal is not { } goal) return Result.Fail(AppError.NotFound());
+        var access = CanChange(edit.Pair, mentorId, true);
+        if (access.IsFailed) return access.ToResult<GoalDto>();
+        if (goal.Status != GoalStatus.Active) return Result.Fail(AppError.Conflict());
+        if (input.Title != null && string.IsNullOrWhiteSpace(input.Title) || input.Title?.Length > 255 ||
+            input.Description?.Length > 255 || input.Tasks?.Any(t => string.IsNullOrWhiteSpace(t.Value) ||
+                t.Value.Length > 255 || goal.Tasks.All(x => x.Id != t.Key)) == true)
+            return Result.Fail(AppError.Validation());
+        if (input.SkillId is Guid id)
+        {
+            var skill = await edit.FindSkillAsync(id, ct);
+            if (skill == null) return Result.Fail(AppError.NotFound("Навык не найден."));
+            goal.Skill = skill;
+            goal.SkillId = id;
+        }
+        goal.Title = input.Title?.Trim() ?? goal.Title;
+        goal.Description = input.Description?.Trim() ?? goal.Description;
+        foreach (var task in goal.Tasks)
+            if (input.Tasks?.TryGetValue(task.Id, out var name) == true && task.Name != name.Trim())
+            {
+                task.Name = name.Trim();
+                task.Status = GoalTaskStatus.Pending;
+                task.CompletedAt = null;
+            }
+        await edit.SaveAsync(ct);
+        return Result.Ok(mapper.Map<GoalDto>(goal));
+    }
+
+    public Task<Result<GoalDto>> ReturnAsync(Guid mentorId, Guid goalId, ReturnGoal input, CancellationToken ct) =>
+        ChangeAsync(mentorId, goalId, true, goal =>
+        {
+            if (goal.Status != GoalStatus.PendingReview) return Result.Fail(AppError.Conflict());
+            if (string.IsNullOrWhiteSpace(input.Comment) || input.Comment.Length > 2000 ||
+                input.TaskIds is not { Length: > 0 } || input.TaskIds.Except(goal.Tasks.Select(x => x.Id)).Any())
+                return Result.Fail(AppError.Validation());
+            goal.ReviewComment = input.Comment.Trim();
+            foreach (var task in goal.Tasks.Where(x => input.TaskIds.Contains(x.Id)))
+            {
+                task.Status = GoalTaskStatus.Pending;
+                task.CompletedAt = null;
+            }
+            goal.Status = GoalStatus.Active;
+            return Result.Ok();
+        }, ct);
 
     public async Task<Result> CancelAsync(Guid mentorId, Guid goalId, CancellationToken ct) =>
         (await ChangeAsync(mentorId, goalId, true, workflow.Cancel, ct)).ToResult();

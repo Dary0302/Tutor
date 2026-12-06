@@ -63,7 +63,7 @@ public sealed partial class DomainRepositoryTests
         await Repository<Questionnaire>().AddAsync(new()
         {
             UserId = student, FirstName = "Анна", LastName = "Ли", City = "Пермь", Education = "Университет",
-            GoalDescription = "Учиться"
+            Goals = ["Учиться"]
         });
 
         var studentProgress = (await gamification.GetProgressAsync(student, UserRole.Student, points, default))!;

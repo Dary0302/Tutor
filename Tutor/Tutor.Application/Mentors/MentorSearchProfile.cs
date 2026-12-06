@@ -7,7 +7,7 @@ public sealed class MentorSearchProfile : Profile
 {
     public MentorSearchProfile()
     {
-        CreateProjection<Questionnaire, MentorPreferences>()
+        CreateMap<Questionnaire, MentorPreferences>()
             .ForMember(x => x.SkillIds, o => o.MapFrom(q => q.Skills.Select(s => s.SkillId)))
             .ForMember(x => x.DaysOfWeek, o => o.MapFrom(q => q.Availability.Select(a => a.DayOfWeek).Distinct()))
             .ForMember(x => x.MinMonths, o => o.MapFrom(q => q.MonthsNumberMin))

@@ -1,5 +1,5 @@
-using AutoMapper;
 using System.Text.RegularExpressions;
+using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

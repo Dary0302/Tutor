@@ -66,10 +66,12 @@ it('retries failed profile requests and handles a non-mentor questionnaire', asy
     http.get('*/api/comparison', () =>
       fails
         ? new HttpResponse(null, { status: 503 })
-        : HttpResponse.json({
-            ...mentorQuestionnaireFixture,
-            teacherInfo: null,
-          }),
+        : HttpResponse.json([
+            {
+              ...mentorQuestionnaireFixture,
+              teacherInfo: null,
+            },
+          ]),
     ),
   );
   renderPage(`/mentors/${id}`, 0);

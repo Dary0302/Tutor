@@ -4,6 +4,7 @@ namespace Tutor.Domain.Mentorship;
 
 public sealed class LearningGoal
 {
+    public string? ReviewComment { get; set; }
     public Guid Id { get; init; } = Guid.NewGuid();
     public required string Title { get; set; }
     public required string Description { get; set; }
