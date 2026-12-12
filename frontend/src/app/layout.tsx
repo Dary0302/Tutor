@@ -5,14 +5,16 @@ import { useSavedQuestionnaire } from '@/entities/questionnaire';
 export function RootLayout() {
   const session = useSession();
   const location = useLocation();
-  const auth = ['/login', '/register'].includes(location.pathname);
+  const auth = ['/login', '/register', '/recovery', '/reset'].includes(
+    location.pathname,
+  );
   const saved = useSavedQuestionnaire(
     session.data?.id,
     session.service.api.questionnaire,
     !auth && (session.data?.role ?? 2) < 2,
   );
   const wide =
-    /^\/(mentors\/|mentor(?:$|\/)|calendar|goals|rewards|approval-queue|applications)/.test(
+    /^\/(partners|support|finish|review|tickets|student|requests|session|goal|content|chat|mentors\/|mentor(?:$|\/)|calendar|goals|rewards|approval-queue|applications)/.test(
       location.pathname,
     );
   if (session.isPending)
@@ -44,6 +46,7 @@ export function RootLayout() {
     <>
       {!auth && (
         <SiteHeader
+          key={location.pathname}
           role={session.data?.role}
           initial={Array.from(
             saved.data?.firstName.trim() ?? '',
@@ -51,7 +54,17 @@ export function RootLayout() {
           onLogout={session.logout}
         />
       )}
-      <main className={auth ? 'auth-page' : `page${wide ? ' page--wide' : ''}`}>
+      <main
+        data-section={location.pathname.split('/')[1]}
+        data-role={
+          session.data?.role === 1
+            ? 'mentor'
+            : session.data?.role === 0
+              ? 'mentee'
+              : undefined
+        }
+        className={auth ? 'auth-page' : `page${wide ? ' page--wide' : ''}`}
+      >
         <Outlet />
       </main>
       {!auth && <SiteFooter />}

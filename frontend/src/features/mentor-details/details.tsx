@@ -98,12 +98,46 @@ export function MentorProfile({
                 <Tags values={(form.skills ?? []).map((skill) => skill.name)} />
               </div>
             </div>
+            {form.about && (
+              <>
+                <h2>О наставнике</h2>
+                <p>{form.about}</p>
+              </>
+            )}
             <h2>К каким целям поможет прийти</h2>
             <p>{form.goalDescription || '—'}</p>
           </article>
+          {(form.rating != null || !!form.reviews?.length) && (
+            <article className="flow">
+              <h2>Отзывы</h2>
+              {form.rating != null && (
+                <strong>
+                  ★ {form.rating}{' '}
+                  {form.reviews && <> · Отзывов {form.reviews.length}</>}
+                </strong>
+              )}
+              {form.reviews?.map((r, i) => (
+                <section className="card review" key={i}>
+                  <h3>{r.author || 'Анонимный отзыв'}</h3>
+                  <div className="row">
+                    Полезность ★ {r.usefulness} · Коммуникация ★{' '}
+                    {r.communication} · Пунктуальность ★ {r.punctuality}
+                  </div>
+                  <p>{r.comment}</p>
+                </section>
+              ))}
+            </article>
+          )}
         </section>
         <aside className="card preview-stack">
-          <h2>Предпочтительная нагрузка</h2>
+          {form.compatibility != null ? (
+            <div>
+              <strong className="match">{form.compatibility}%</strong>
+              <p>совместимость с вами</p>
+            </div>
+          ) : (
+            <h2>Предпочтительная нагрузка</h2>
+          )}
           <Tags
             values={[
               `${new Intl.NumberFormat('ru').format(form.hoursNumberWeek)} ч/нед`,
@@ -132,6 +166,16 @@ export function MentorProfile({
 }
 
 const rows = [
+  [
+    'Совместимость',
+    (form: MentorQuestionnaire) =>
+      form.compatibility == null ? '—' : form.compatibility + '%',
+  ],
+  [
+    'Рейтинг',
+    (form: MentorQuestionnaire) =>
+      form.rating == null ? '—' : '★ ' + form.rating,
+  ],
   [
     'Опыт',
     (form: MentorQuestionnaire) => `${form.teacherInfo?.yearsExperience} лет`,
@@ -207,16 +251,26 @@ export function MentorComparison() {
               </tr>
             </thead>
             <tbody>
-              {rows.map(([label, render]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  {ids.map((id, index) => (
-                    <td key={id}>
-                      {queries[index]?.data ? render(queries[index].data) : '—'}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {rows
+                .filter(([label]) => {
+                  if (label === 'Рейтинг')
+                    return queries.some((q) => q.data?.rating != null);
+                  if (label === 'Совместимость')
+                    return queries.some((q) => q.data?.compatibility != null);
+                  return true;
+                })
+                .map(([label, render]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    {ids.map((id, index) => (
+                      <td key={id}>
+                        {queries[index]?.data
+                          ? render(queries[index].data)
+                          : '—'}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
             </tbody>
             <tfoot>
               <tr>

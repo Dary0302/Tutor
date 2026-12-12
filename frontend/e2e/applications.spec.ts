@@ -44,7 +44,7 @@ test('application lifecycle and confirmation dialogs across three roles', async 
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
-  expect(geometry.headerHeight).toBe(92);
+  expect(geometry.headerHeight).toBe(98);
   expect(geometry.accountRight).toBeLessThanOrEqual(geometry.headerRight);
   expect(geometry.navRight).toBeLessThanOrEqual(geometry.accountLeft);
   expect(geometry.overflow).toBe(false);
@@ -59,10 +59,53 @@ test('application lifecycle and confirmation dialogs across three roles', async 
 
   await send();
   await login('mentor@example.test');
+  await page.goto('/requests');
+  const incoming = page.locator('.mentor-requests .application-card').first();
+  await expect(
+    page.getByRole('heading', { name: 'Новые заявки' }),
+  ).toBeVisible();
+  await expect(
+    incoming.getByText('Новая заявка', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    incoming.getByRole('heading', { name: 'Анна Иванова' }),
+  ).toBeVisible();
+  await expect(incoming.getByText('Цель наставничества')).toBeVisible();
+  await expect(incoming.getByRole('button')).toHaveText([
+    'Подробнее',
+    'Принять',
+    'Отклонить',
+  ]);
+  await expect(incoming.getByText(/Совместимость/)).toHaveCount(0);
+  await incoming.getByRole('button', { name: 'Подробнее' }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'Анкета менти' }),
+  ).toContainText('Изучить frontend');
+  await page.keyboard.press('Escape');
+  await incoming.getByRole('button', { name: 'Отклонить' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.goto('/mentor');
   await expect(page.getByRole('button', { name: 'Уточнить' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Принять', exact: true }).click();
   await expect(page.getByText('Заявок пока нет.')).toBeVisible();
+  await page.goto('/requests');
+  const panel = page.locator('.card.empty-panel');
+  const questionnaire = panel.getByRole('link', { name: 'Перейти к анкете' });
+  await expect(questionnaire).toBeVisible();
+  const viewport = page.viewportSize();
+  for (const width of [1920, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    const offset = await questionnaire.evaluate((link) => {
+      const card = link.parentElement!.getBoundingClientRect();
+      const button = link.getBoundingClientRect();
+      return Math.abs(
+        button.left + button.width / 2 - card.left - card.width / 2,
+      );
+    });
+    expect(offset).toBeLessThan(1);
+  }
+  if (viewport) await page.setViewportSize(viewport);
   await login('curator@example.test');
   await page
     .getByRole('link', { name: 'Очередь на утверждение', exact: true })
@@ -80,4 +123,89 @@ test('application lifecycle and confirmation dialogs across three roles', async 
   await refusal.getByRole('button', { name: 'Не отклонять' }).click();
   await page.getByRole('button', { name: 'Утвердить' }).click();
   await expect(page.getByText('Заявок пока нет.')).toBeVisible();
+});
+
+test('цвет каждого этапа соответствует решению по заявке', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('menti@example.test');
+  await page.getByLabel('Пароль').fill('test-password');
+  await page.getByRole('button', { name: 'Войти', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Меню профиля' }),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    const states = [
+      [null, null],
+      [true, null],
+      [false, null],
+      [true, false],
+      [true, true],
+    ];
+    sessionStorage.setItem(
+      'kurator.mock.applications',
+      JSON.stringify(
+        states.map(([mentorApproved, tutorApproved]) => ({
+          id: crypto.randomUUID(),
+          mentorId: crypto.randomUUID(),
+          mentorApproved,
+          tutorApproved,
+          reasonForRefusal:
+            mentorApproved === false || tutorApproved === false
+              ? 'Отказ'
+              : null,
+        })),
+      ),
+    );
+  });
+  await page.goto('/applications');
+  const blue = 'rgb(49, 95, 168)',
+    green = 'rgb(35, 106, 82)',
+    red = 'rgb(163, 65, 59)',
+    white = 'rgb(255, 255, 255)',
+    grey = 'rgb(220, 230, 243)';
+  const statuses = page.getByRole('region', { name: 'Статус заявки' });
+  await expect(statuses).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'Меню профиля' })).toHaveCSS(
+    'background-color',
+    'rgb(232, 240, 253)',
+  );
+  const firstCard = page.locator('.application-card').first();
+  await expect(firstCard).toHaveCSS('border-top-color', grey);
+  await expect(firstCard.locator('.match')).toHaveCount(0);
+  await expect(firstCard.locator('.application-person h3').first()).toHaveCSS(
+    'color',
+    'rgb(36, 59, 100)',
+  );
+  await expect(
+    firstCard.getByRole('button', { name: 'Подробнее' }).first(),
+  ).toHaveCSS('background-color', white);
+  const pairs = [
+    [blue, white],
+    [green, blue],
+    [red, white],
+    [green, red],
+    [green, green],
+  ];
+  for (const width of [1920, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [i, pair] of pairs.entries()) {
+      const steps = statuses.nth(i).getByRole('listitem');
+      for (const [j, color] of pair.entries()) {
+        const circle = steps.nth(j).locator('span');
+        await expect(circle).toHaveCSS('background-color', color);
+        await expect(circle).toHaveCSS('color', color === white ? grey : white);
+        if (color === white)
+          await expect(circle).toHaveCSS('border-color', grey);
+        await expect(steps.nth(j).locator('p')).toHaveCSS(
+          'color',
+          color === white ? 'rgb(82, 105, 133)' : color,
+        );
+      }
+      if (width === 1920)
+        await expect(statuses.nth(i).locator('ol')).toHaveCSS(
+          'background-image',
+          new RegExp(pair[0] === green ? '35, 106, 82' : '220, 230, 243'),
+        );
+    }
+  }
 });
