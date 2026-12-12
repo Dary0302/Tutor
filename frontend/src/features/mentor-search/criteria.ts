@@ -56,6 +56,9 @@ export function normalizeFilters(source: Source) {
   const places = read(source, 'places');
   const rating = read(source, 'rating');
   const workplace = read(source, 'workplace').slice(0, 255);
+  for (const month of ['1', '3', '6'])
+    if (source.getAll('duration').includes(month))
+      filters.append('duration', month);
   const days = source.getAll('day');
   const from = readHours(source, 'hoursFrom');
   const to = readHours(source, 'hoursTo');
@@ -133,7 +136,9 @@ export function readSearchCriteria(params: URLSearchParams) {
   const days = weekdays
     .map(([day]) => day)
     .filter((day) => selectedDays.includes(String(day)));
+  const duration = filters.getAll('duration').map(Number);
   const query: MentorSearchQuery = {
+    ...(duration.length && { DurationMonths: duration }),
     Page: page,
     PageSize: pageSize,
     Sort: sort,

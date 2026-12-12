@@ -70,7 +70,24 @@ export function MentorSearch({
               <MentorCard key={mentor.userId} mentor={mentor} />
             ))
           ) : (
-            <p className="card">Наставники не найдены.</p>
+            <>
+              <h2>Найдено наставников · 0</h2>
+              <section className="card empty-panel">
+                <strong>0</strong>
+                <h2>Наставники не найдены.</h2>
+                <p>
+                  Попробуйте изменить навыки, расширить доступное время или
+                  сбросить часть фильтров.
+                </p>
+                <Button
+                  onClick={() =>
+                    setParams(withSelection(new URLSearchParams()))
+                  }
+                >
+                  Сбросить фильтры
+                </Button>
+              </section>
+            </>
           ))}
         {results.isSuccess && (totalPages > 1 || currentPage > 1) && (
           <nav

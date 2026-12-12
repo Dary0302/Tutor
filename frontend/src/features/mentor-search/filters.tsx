@@ -1,4 +1,4 @@
-import { Button, Input, Select } from '@/shared/ui';
+import { Dialog, Button, Input, Select } from '@/shared/ui';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import {
@@ -16,6 +16,8 @@ export function SearchFilters({
   applied: URLSearchParams;
   onApply: (filters: URLSearchParams) => void;
 }) {
+  const [duration, setDuration] = useState(applied.getAll('duration'));
+  const [editing, setEditing] = useState<string[]>();
   const [errors, setErrors] = useState<{
     hoursFrom?: string;
     hoursTo?: string;
@@ -61,6 +63,55 @@ export function SearchFilters({
           </option>
         ))}
       </Select>
+      <fieldset className="search-filters__group">
+        <legend>Длительность</legend>
+        {duration.map((m) => (
+          <input key={m} type="hidden" name="duration" value={m} />
+        ))}
+        <button
+          type="button"
+          className="field__control spread"
+          aria-label="Выбрать длительность"
+          onClick={() => setEditing(duration)}
+        >
+          {duration.map((m) => m + ' мес.').join(', ') || 'Любая'}
+          <span>⌄</span>
+        </button>
+        {editing && (
+          <Dialog
+            title="Длительность"
+            description="Можно выбрать несколько"
+            onClose={() => setEditing(undefined)}
+          >
+            <div className="flow">
+              {['1', '3', '6'].map((m) => (
+                <label key={m}>
+                  <input
+                    type="checkbox"
+                    checked={editing.includes(m)}
+                    onChange={(e) =>
+                      setEditing(
+                        e.target.checked
+                          ? [...editing, m].sort()
+                          : editing.filter((x) => x !== m),
+                      )
+                    }
+                  />{' '}
+                  {m} мес.
+                </label>
+              ))}
+              <Button
+                onClick={() => {
+                  setDuration(editing);
+                  setEditing(undefined);
+                }}
+              >
+                Применить
+              </Button>
+            </div>
+          </Dialog>
+        )}
+      </fieldset>
       <fieldset className="search-filters__group">
         <legend>Дни недели</legend>
         <ul className="search-filters__days">

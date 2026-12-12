@@ -70,6 +70,22 @@ export type Profile = z.infer<typeof profileSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 export type Questionnaire = z.infer<typeof questionnaireSchema>;
 export const mentorQuestionnaireSchema = questionnaireSchema.extend({
+  rating: z.number().nullish(),
+  compatibility: z.number().nullish(),
+  availablePlaces: z.number().nullish(),
+  about: z.string().nullish(),
+  reviews: z
+    .array(
+      z.object({
+        author: z.string().nullish(),
+        usefulness: z.number(),
+        communication: z.number(),
+        punctuality: z.number(),
+        comment: z.string().nullish(),
+        createdAt: z.string(),
+      }),
+    )
+    .nullish(),
   firstName: z.string().nullable(),
   lastName: z.string().nullable(),
   city: z.string().nullable(),
@@ -88,12 +104,22 @@ export const mentorQuestionnaireSchema = questionnaireSchema.extend({
     .optional(),
 });
 export type MentorQuestionnaire = z.infer<typeof mentorQuestionnaireSchema>;
+const matchFields = {
+  compatibility: z.number().nullish(),
+  commonSlots: questionnaireSchema.shape.availability.nullish(),
+  commonMonths: z.object({ min: z.number(), max: z.number() }).nullish(),
+  letter: z.string().nullish(),
+};
 export const applicationSchema = z.object({
+  ...matchFields,
+  mentorAccepted: z.boolean().nullish(),
+  tutorAccepted: z.boolean().nullish(),
   id: z.uuid(),
   questionnaireForm: mentorQuestionnaireSchema.nullish(),
   reasonForRefusal: z.string().nullish(),
 });
 export const curatorApplicationSchema = z.object({
+  ...matchFields,
   id: z.uuid(),
   studentQuestionnaireForm: mentorQuestionnaireSchema.nullish(),
   mentorQuestionnaireForm: mentorQuestionnaireSchema.nullish(),
