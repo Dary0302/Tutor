@@ -44,6 +44,7 @@ export function useApplicationAction(api: Client) {
     onSuccess: async () => {
       await Promise.all([
         client.invalidateQueries({ queryKey: ['applications'] }),
+        client.invalidateQueries({ queryKey: ['schedule', 'stats'] }),
         client.invalidateQueries({ queryKey: ['mentor-search'] }),
       ]);
     },

@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useState } from 'react';
 import { useSession } from '@/entities/session';
 import { Button, Input } from '@/shared/ui';
@@ -117,8 +117,15 @@ export function AuthForm({
         {registerAccount ? (
           <>
             <label className="auth__check">
-              <input type="checkbox" {...register('consent')} /> Принимаю
-              пользовательское соглашение
+              <input
+                type="checkbox"
+                {...register('consent')}
+                aria-label="Принимаю пользовательское соглашение"
+              />{' '}
+              Принимаю
+              <Link to="/agreement" target="_blank">
+                пользовательское соглашение
+              </Link>
             </label>
             {errors.consent && (
               <p className="field__error">{errors.consent.message}</p>
@@ -129,6 +136,7 @@ export function AuthForm({
             <label className="auth__check">
               <input type="checkbox" checked disabled /> Запомнить меня
             </label>
+            <Link to="/recovery">Забыли пароль?</Link>
           </div>
         )}
         {message && (

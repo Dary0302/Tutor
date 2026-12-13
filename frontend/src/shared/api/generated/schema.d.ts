@@ -26,9 +26,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["AppListDto"][];
-                        "application/json": components["schemas"]["AppListDto"][];
-                        "text/json": components["schemas"]["AppListDto"][];
+                        "text/plain": components["schemas"]["ApplicationList"];
+                        "application/json": components["schemas"]["ApplicationList"];
+                        "text/json": components["schemas"]["ApplicationList"];
                     };
                 };
             };
@@ -41,7 +41,7 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody: {
+            requestBody?: {
                 content: {
                     "application/json": components["schemas"]["SubmitApplication"];
                     "text/json": components["schemas"]["SubmitApplication"];
@@ -55,11 +55,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            message?: string;
-                            status?: number;
-                            appDetail: components["schemas"]["AppDetailDto"];
-                        };
+                        "text/plain": components["schemas"]["ApplicationCreated"];
+                        "application/json": components["schemas"]["ApplicationCreated"];
+                        "text/json": components["schemas"]["ApplicationCreated"];
                     };
                 };
             };
@@ -80,11 +78,7 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content: {
-                        "text/plain": components["schemas"]["AppDetailDto"];
-                        "application/json": components["schemas"]["AppDetailDto"];
-                        "text/json": components["schemas"]["AppDetailDto"];
-                    };
+                    content?: never;
                 };
             };
         };
@@ -115,9 +109,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["AppListDto"][];
-                        "application/json": components["schemas"]["AppListDto"][];
-                        "text/json": components["schemas"]["AppListDto"][];
+                        "text/plain": components["schemas"]["ApplicationList"];
+                        "application/json": components["schemas"]["ApplicationList"];
+                        "text/json": components["schemas"]["ApplicationList"];
                     };
                 };
             };
@@ -152,9 +146,46 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["AppListDto"][];
-                        "application/json": components["schemas"]["AppListDto"][];
-                        "text/json": components["schemas"]["AppListDto"][];
+                        "text/plain": components["schemas"]["ApplicationList"];
+                        "application/json": components["schemas"]["ApplicationList"];
+                        "text/json": components["schemas"]["ApplicationList"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/tutor/get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ApplicationList"];
+                        "application/json": components["schemas"]["ApplicationList"];
+                        "text/json": components["schemas"]["ApplicationList"];
                     };
                 };
             };
@@ -185,6 +216,47 @@ export interface paths {
                 cookie?: never;
             };
             requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/tutor/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: {
+                    id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DecisionText"];
+                    "text/json": components["schemas"]["DecisionText"];
+                    "application/*+json": components["schemas"]["DecisionText"];
+                };
+            };
             responses: {
                 /** @description OK */
                 200: {
@@ -241,78 +313,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/applications/tutor/get": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["AppListForTutorDto"][];
-                        "application/json": components["schemas"]["AppListForTutorDto"][];
-                        "text/json": components["schemas"]["AppListForTutorDto"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/applications/tutor/consent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: {
-            parameters: {
-                query?: {
-                    id?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/applications/tutor/refusal": {
         parameters: {
             query?: never;
@@ -333,6 +333,88 @@ export interface paths {
                     "application/json": components["schemas"]["PlaceApproveRequest"];
                     "text/json": components["schemas"]["PlaceApproveRequest"];
                     "application/*+json": components["schemas"]["PlaceApproveRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/{id}/question": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DecisionText"];
+                    "text/json": components["schemas"]["DecisionText"];
+                    "application/*+json": components["schemas"]["DecisionText"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/{id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DecisionText"];
+                    "text/json": components["schemas"]["DecisionText"];
+                    "application/*+json": components["schemas"]["DecisionText"];
                 };
             };
             responses: {
@@ -376,11 +458,7 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content: {
-                        "text/plain": components["schemas"]["ArticleDetailDto"];
-                        "application/json": components["schemas"]["ArticleDetailDto"];
-                        "text/json": components["schemas"]["ArticleDetailDto"];
-                    };
+                    content?: never;
                 };
             };
         };
@@ -405,11 +483,7 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content: {
-                        "text/plain": components["schemas"]["ArticleDetailDto"];
-                        "application/json": components["schemas"]["ArticleDetailDto"];
-                        "text/json": components["schemas"]["ArticleDetailDto"];
-                    };
+                    content?: never;
                 };
             };
         };
@@ -442,11 +516,7 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content: {
-                        "text/plain": components["schemas"]["ArticleDetailDto"];
-                        "application/json": components["schemas"]["ArticleDetailDto"];
-                        "text/json": components["schemas"]["ArticleDetailDto"];
-                    };
+                    content?: never;
                 };
             };
         };
@@ -472,11 +542,7 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content: {
-                        "text/plain": components["schemas"]["ArticleDetailDto"];
-                        "application/json": components["schemas"]["ArticleDetailDto"];
-                        "text/json": components["schemas"]["ArticleDetailDto"];
-                    };
+                    content?: never;
                 };
             };
         };
@@ -801,6 +867,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DialogDto"][];
+                        "application/json": components["schemas"]["DialogDto"][];
+                        "text/json": components["schemas"]["DialogDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chats/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    offset?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ChatMessage"][];
+                        "application/json": components["schemas"]["ChatMessage"][];
+                        "text/json": components["schemas"]["ChatMessage"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MessageBody"];
+                    "text/json": components["schemas"]["MessageBody"];
+                    "application/*+json": components["schemas"]["MessageBody"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ChatMessage"];
+                        "application/json": components["schemas"]["ChatMessage"];
+                        "text/json": components["schemas"]["ChatMessage"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/comparison": {
         parameters: {
             query?: never;
@@ -810,8 +984,8 @@ export interface paths {
         };
         get: {
             parameters: {
-                query: {
-                    id: string[];
+                query?: {
+                    id?: string[];
                 };
                 header?: never;
                 path?: never;
@@ -825,9 +999,124 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["QuestionnaireFormDto"][];
-                        "application/json": components["schemas"]["QuestionnaireFormDto"][];
-                        "text/json": components["schemas"]["QuestionnaireFormDto"][];
+                        "text/plain": components["schemas"]["MentorProfileDto"][];
+                        "application/json": components["schemas"]["MentorProfileDto"][];
+                        "text/json": components["schemas"]["MentorProfileDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gamification/leaderboards/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LeaderboardEntryDto"][];
+                        "application/json": components["schemas"]["LeaderboardEntryDto"][];
+                        "text/json": components["schemas"]["LeaderboardEntryDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gamification/leaderboards/mentors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LeaderboardEntryDto"][];
+                        "application/json": components["schemas"]["LeaderboardEntryDto"][];
+                        "text/json": components["schemas"]["LeaderboardEntryDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gamification/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GamificationProfileDto"];
+                        "application/json": components["schemas"]["GamificationProfileDto"];
+                        "text/json": components["schemas"]["GamificationProfileDto"];
                     };
                 };
             };
@@ -964,7 +1253,36 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        patch?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    goalId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["EditGoal"];
+                    "text/json": components["schemas"]["EditGoal"];
+                    "application/*+json": components["schemas"]["EditGoal"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GoalDto"];
+                        "application/json": components["schemas"]["GoalDto"];
+                        "text/json": components["schemas"]["GoalDto"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/goals/students": {
@@ -1257,6 +1575,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/goals/{goalId}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    goalId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReturnGoal"];
+                    "text/json": components["schemas"]["ReturnGoal"];
+                    "application/*+json": components["schemas"]["ReturnGoal"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GoalDto"];
+                        "application/json": components["schemas"]["GoalDto"];
+                        "text/json": components["schemas"]["GoalDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mentors": {
         parameters: {
             query?: never;
@@ -1267,6 +1630,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    CommunicationFormat?: components["schemas"]["CommunicationFormat"];
                     SkillIds?: string[];
                     MinYearsExperience?: number;
                     MaxYearsExperience?: number;
@@ -1302,6 +1666,199 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mentors/me/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MentorStatistics"];
+                        "application/json": components["schemas"]["MentorStatistics"];
+                        "text/json": components["schemas"]["MentorStatistics"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mentors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MentorProfileDto"];
+                        "application/json": components["schemas"]["MentorProfileDto"];
+                        "text/json": components["schemas"]["MentorProfileDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PairDto"][];
+                        "application/json": components["schemas"]["PairDto"][];
+                        "text/json": components["schemas"]["PairDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pairs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PairDto"];
+                        "application/json": components["schemas"]["PairDto"];
+                        "text/json": components["schemas"]["PairDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pairs/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["EndPair"];
+                    "text/json": components["schemas"]["EndPair"];
+                    "application/*+json": components["schemas"]["EndPair"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1368,10 +1925,520 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pairs/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RateMentor"];
+                    "text/json": components["schemas"]["RateMentor"];
+                    "application/*+json": components["schemas"]["RateMentor"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SessionDto"][];
+                        "application/json": components["schemas"]["SessionDto"][];
+                        "text/json": components["schemas"]["SessionDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateSessionRequest"];
+                    "text/json": components["schemas"]["CreateSessionRequest"];
+                    "application/*+json": components["schemas"]["CreateSessionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SessionDto"];
+                        "application/json": components["schemas"]["SessionDto"];
+                        "text/json": components["schemas"]["SessionDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SessionDetails"];
+                        "application/json": components["schemas"]["SessionDetails"];
+                        "text/json": components["schemas"]["SessionDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/participants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SessionParticipantDto"][];
+                        "application/json": components["schemas"]["SessionParticipantDto"][];
+                        "text/json": components["schemas"]["SessionParticipantDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{sessionId}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    sessionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MoveSession"];
+                    "text/json": components["schemas"]["MoveSession"];
+                    "application/*+json": components["schemas"]["MoveSession"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{sessionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    sessionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SessionNote"];
+                    "text/json": components["schemas"]["SessionNote"];
+                    "application/*+json": components["schemas"]["SessionNote"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{SessionId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    SessionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SessionNote"];
+                    "text/json": components["schemas"]["SessionNote"];
+                    "application/*+json": components["schemas"]["SessionNote"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Query?: string;
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GoalSkillDtoGoalPage"];
+                        "application/json": components["schemas"]["GoalSkillDtoGoalPage"];
+                        "text/json": components["schemas"]["GoalSkillDtoGoalPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    status?: string;
+                    category?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TicketList"];
+                        "application/json": components["schemas"]["TicketList"];
+                        "text/json": components["schemas"]["TicketList"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["NewTicket"];
+                    "text/json": components["schemas"]["NewTicket"];
+                    "application/*+json": components["schemas"]["NewTicket"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["Ticket"];
+                        "application/json": components["schemas"]["Ticket"];
+                        "text/json": components["schemas"]["Ticket"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TicketDetails"];
+                        "application/json": components["schemas"]["TicketDetails"];
+                        "text/json": components["schemas"]["TicketDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReplyTicket"];
+                    "text/json": components["schemas"]["ReplyTicket"];
+                    "application/*+json": components["schemas"]["ReplyTicket"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AchievementDto: {
+            code?: string | null;
+            title?: string | null;
+            description?: string | null;
+        };
+        AchievementProgress: {
+            code?: string | null;
+            title?: string | null;
+            description?: string | null;
+            /** Format: int64 */
+            current?: number;
+            /** Format: int64 */
+            target?: number;
+            readonly earned?: boolean;
+        };
         AppDetailDto: {
             /** Format: uuid */
             id?: string;
@@ -1380,17 +2447,49 @@ export interface components {
             /** Format: uuid */
             mentorId?: string;
         };
-        AppListDto: {
-            /** Format: uuid */
-            id?: string;
-            questionnaireForm?: components["schemas"]["QuestionnaireFormDto"];
-            reasonForRefusal?: string | null;
+        ApplicationCreated: {
+            message?: string | null;
+            /** Format: int32 */
+            status?: number;
+            appDetail?: components["schemas"]["AppDetailDto"];
         };
-        AppListForTutorDto: {
+        ApplicationItem: {
             /** Format: uuid */
             id?: string;
+            /** Format: uuid */
+            studentId?: string;
+            /** Format: uuid */
+            mentorId?: string;
+            letter?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: uuid */
+            curatorId?: string | null;
+            comment?: string | null;
+            /** Format: date-time */
+            mentorDecisionAt?: string | null;
+            /** Format: date-time */
+            tutorDecisionAt?: string | null;
+            question?: string | null;
+            answer?: string | null;
+            reasonForRefusal?: string | null;
+            mentorAccepted?: boolean | null;
+            tutorAccepted?: boolean | null;
+            rejectedBy?: string | null;
+            questionnaireForm?: components["schemas"]["QuestionnaireFormDto"];
             studentQuestionnaireForm?: components["schemas"]["QuestionnaireFormDto"];
             mentorQuestionnaireForm?: components["schemas"]["QuestionnaireFormDto"];
+            /** Format: double */
+            compatibility?: number | null;
+            commonSlots?: components["schemas"]["TimeWindowDto"][] | null;
+            commonMonths?: components["schemas"]["DurationRange"];
+        };
+        ApplicationList: {
+            message?: string | null;
+            /** Format: int32 */
+            status?: number;
+            listApp?: components["schemas"]["ApplicationItem"][] | null;
+            listForTutorApp?: components["schemas"]["ApplicationItem"][] | null;
         };
         ArticleDetailDto: {
             /** Format: uuid */
@@ -1416,6 +2515,17 @@ export interface components {
             /** Format: uuid */
             refreshToken?: string;
         };
+        ChatMessage: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            pairId?: string;
+            /** Format: uuid */
+            authorId?: string;
+            text: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         /**
          * Format: int32
          * @enum {integer}
@@ -1437,16 +2547,64 @@ export interface components {
         CreateGoalTaskRequest: {
             name: string | null;
         };
+        CreateSessionRequest: {
+            /** Format: uuid */
+            pairId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            agenda: string | null;
+        };
         /**
          * Format: int32
          * @enum {integer}
          */
         DayOfWeek: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+        DecisionText: {
+            text?: string | null;
+        };
+        DialogDto: {
+            /** Format: uuid */
+            pairId?: string;
+            status?: components["schemas"]["PairStatus"];
+            /** Format: uuid */
+            partnerId?: string;
+            lastMessage?: components["schemas"]["ChatMessage"];
+        };
+        DurationRange: {
+            /** Format: int32 */
+            min?: number;
+            /** Format: int32 */
+            max?: number;
+        };
+        EditGoal: {
+            title?: string | null;
+            /** Format: uuid */
+            skillId?: string | null;
+            tasks?: {
+                [key: string]: string;
+            } | null;
+            description?: string | null;
+        };
+        EndPair: {
+            reason?: components["schemas"]["PairEndReason"];
+            comment?: string | null;
+        };
         FormSkillDto: {
             name: string | null;
             skillLevel?: components["schemas"]["SkillLevel"];
         };
+        GamificationProfileDto: {
+            /** Format: int64 */
+            points?: number;
+            /** Format: int64 */
+            rank?: number | null;
+            achievements?: components["schemas"]["AchievementDto"][] | null;
+            catalog?: components["schemas"]["AchievementProgress"][] | null;
+        };
         GoalDto: {
+            reviewComment?: string | null;
             /** Format: uuid */
             id?: string;
             /** Format: uuid */
@@ -1533,6 +2691,16 @@ export interface components {
          * @enum {integer}
          */
         GoalTaskStatus: 0 | 1 | 2;
+        LeaderboardEntryDto: {
+            /** Format: uuid */
+            userId?: string;
+            firstName?: string | null;
+            lastName?: string | null;
+            /** Format: int64 */
+            points?: number;
+            /** Format: int64 */
+            rank?: number;
+        };
         LoginRequest: {
             email?: string | null;
             password?: string | null;
@@ -1559,13 +2727,49 @@ export interface components {
             compatibility?: number | null;
         };
         MentorInfoDto: {
+            about?: string | null;
             placeOfWork: string | null;
             position: string | null;
             /** Format: int32 */
             yearsExperience: number;
             /** Format: int32 */
             maxStudents: number;
-            about?: string | null;
+        };
+        MentorProfileDto: {
+            firstName: string | null;
+            lastName: string | null;
+            city: string | null;
+            education: string | null;
+            goals?: string[] | null;
+            goalDescription?: string | null;
+            communicationFormat?: components["schemas"]["CommunicationFormat"];
+            /** Format: int32 */
+            monthsNumberMin?: number;
+            /** Format: int32 */
+            monthsNumberMax?: number;
+            /** Format: double */
+            hoursNumberWeek?: number;
+            skills: components["schemas"]["FormSkillDto"][] | null;
+            availability?: components["schemas"]["TimeWindowDto"][] | null;
+            teacherInfo?: components["schemas"]["MentorInfoDto"];
+            /** Format: uuid */
+            userId?: string;
+            readonly about?: string | null;
+            readonly position?: string | null;
+            readonly placeOfWork?: string | null;
+            /** Format: int32 */
+            readonly yearsExperience?: number;
+            /** Format: double */
+            readonly hoursPerWeek?: number;
+            /** Format: int32 */
+            availablePlaces?: number;
+            /** Format: double */
+            compatibility?: number | null;
+            /** Format: double */
+            rating?: number | null;
+            reviews: components["schemas"]["ReviewDto"][] | null;
+            /** Format: int32 */
+            readonly reviewCount?: number;
         };
         MentorSearchResult: {
             items?: components["schemas"]["MentorCardDto"][] | null;
@@ -1588,6 +2792,91 @@ export interface components {
          * @enum {integer}
          */
         MentorSort: 0 | 1 | 2 | 3;
+        MentorStatistics: {
+            /** Format: int32 */
+            activeStudents?: number;
+            /** Format: int32 */
+            completedSessions?: number;
+            /** Format: int32 */
+            newApplications?: number;
+            nextSession?: components["schemas"]["MentoringSession"];
+        };
+        MentoringSession: {
+            comment?: string | null;
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            agenda: string | null;
+            status?: components["schemas"]["SessionStatus"];
+            /** Format: date-time */
+            cancelledAt?: string | null;
+            cancellationReason?: components["schemas"]["SessionCancellationReason"];
+            /** Format: uuid */
+            pairId: string;
+        };
+        MessageBody: {
+            text?: string | null;
+        };
+        MoveSession: {
+            /** Format: uuid */
+            pairId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+        };
+        NewTicket: {
+            /** Format: uuid */
+            pairId?: string | null;
+            category?: string | null;
+            subject?: string | null;
+            text?: string | null;
+        };
+        PairDto: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: uuid */
+            partnerId?: string;
+            profile?: components["schemas"]["QuestionnaireFormDto"];
+            progress?: components["schemas"]["SkillProgressDto"][] | null;
+            nextSession?: components["schemas"]["MentoringSession"];
+            status?: components["schemas"]["PairStatus"];
+            /** Format: date-time */
+            endedAt?: string | null;
+            endReason?: components["schemas"]["PairEndReason"];
+            endComment?: string | null;
+            goals?: components["schemas"]["PairGoal"][] | null;
+        };
+        /**
+         * Format: int32
+         * @enum {integer}
+         */
+        PairEndReason: 0 | 1 | 2;
+        PairGoal: {
+            /** Format: uuid */
+            pairId?: string;
+            /** Format: uuid */
+            id?: string;
+            title?: string | null;
+            status?: components["schemas"]["GoalStatus"];
+            /** Format: uuid */
+            skillId?: string;
+            skill?: string | null;
+            /** Format: int32 */
+            completed?: number;
+            /** Format: int32 */
+            total?: number;
+        };
+        /**
+         * Format: int32
+         * @enum {integer}
+         */
+        PairStatus: 0 | 1 | 2;
         PlaceApproveRequest: {
             /** Format: uuid */
             id?: string;
@@ -1598,6 +2887,7 @@ export interface components {
             lastName: string | null;
             city: string | null;
             education: string | null;
+            goals?: string[] | null;
             goalDescription?: string | null;
             communicationFormat?: components["schemas"]["CommunicationFormat"];
             /** Format: int32 */
@@ -1609,8 +2899,15 @@ export interface components {
             skills: components["schemas"]["FormSkillDto"][] | null;
             availability?: components["schemas"]["TimeWindowDto"][] | null;
             teacherInfo?: components["schemas"]["MentorInfoDto"];
-            /** @description Send goals or the legacy goalDescription field. */
-            goals?: string[];
+        };
+        RateMentor: {
+            /** Format: int32 */
+            usefulness?: number;
+            /** Format: int32 */
+            communication?: number;
+            /** Format: int32 */
+            punctuality?: number;
+            comment?: string | null;
         };
         RefreshRequest: {
             /** Format: uuid */
@@ -1621,6 +2918,85 @@ export interface components {
             password?: string | null;
             role?: components["schemas"]["UserRole"];
         };
+        ReplyTicket: {
+            text?: string | null;
+            status?: string | null;
+        };
+        ReturnGoal: {
+            comment?: string | null;
+            taskIds?: string[] | null;
+        };
+        ReviewDto: {
+            /** Format: uuid */
+            mentorId?: string;
+            author?: string | null;
+            /** Format: int32 */
+            usefulness?: number;
+            /** Format: int32 */
+            communication?: number;
+            /** Format: int32 */
+            punctuality?: number;
+            comment?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        /**
+         * Format: int32
+         * @enum {integer}
+         */
+        SessionCancellationReason: 0 | 1 | 2;
+        SessionDetails: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            pairId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            agenda?: string | null;
+            status?: components["schemas"]["SessionStatus"];
+            /** Format: date-time */
+            cancelledAt?: string | null;
+            cancellationReason?: components["schemas"]["SessionCancellationReason"];
+            comment?: string | null;
+            participants?: components["schemas"]["SessionMembers"];
+        };
+        SessionDto: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            pairId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            agenda?: string | null;
+            status?: components["schemas"]["SessionStatus"];
+            partnerName?: string | null;
+        };
+        SessionMembers: {
+            /** Format: uuid */
+            studentId?: string;
+            /** Format: uuid */
+            teacherId?: string;
+        };
+        SessionNote: {
+            comment?: string | null;
+        };
+        SessionParticipantDto: {
+            /** Format: uuid */
+            pairId?: string;
+            /** Format: uuid */
+            studentId?: string;
+            firstName?: string | null;
+            lastName?: string | null;
+        };
+        /**
+         * Format: int32
+         * @enum {integer}
+         */
+        SessionStatus: 0 | 1 | 2;
         SetGoalTaskCompletionRequest: {
             isCompleted: boolean;
         };
@@ -1638,7 +3014,51 @@ export interface components {
             /** Format: int32 */
             completedTasks?: number;
             /** Format: double */
-            percentage?: number;
+            readonly percentage?: number;
+        };
+        SubmitApplication: {
+            /** Format: uuid */
+            mentorId?: string;
+            letter?: string | null;
+        };
+        Ticket: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            authorId?: string;
+            /** Format: uuid */
+            pairId?: string | null;
+            category: string | null;
+            subject: string | null;
+            text: string | null;
+            status?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        TicketCount: {
+            status?: string | null;
+            /** Format: int32 */
+            count?: number;
+        };
+        TicketDetails: {
+            ticket?: components["schemas"]["Ticket"];
+            history?: components["schemas"]["TicketReply"][] | null;
+        };
+        TicketList: {
+            counts?: components["schemas"]["TicketCount"][] | null;
+            items?: components["schemas"]["Ticket"][] | null;
+        };
+        TicketReply: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            ticketId?: string;
+            /** Format: uuid */
+            authorId?: string;
+            text: string | null;
+            status?: string | null;
+            /** Format: date-time */
+            createdAt?: string;
         };
         TimeWindowDto: {
             dayOfWeek: components["schemas"]["DayOfWeek"];
@@ -1649,6 +3069,7 @@ export interface components {
         };
         UpdateArticleRequest: {
             content?: string | null;
+            title?: string | null;
         };
         UserProfile: {
             /** Format: uuid */
@@ -1661,11 +3082,6 @@ export interface components {
          * @enum {integer}
          */
         UserRole: 0 | 1 | 2;
-        SubmitApplication: {
-            /** Format: uuid */
-            mentorId: string;
-            letter?: string | null;
-        };
     };
     responses: never;
     parameters: never;

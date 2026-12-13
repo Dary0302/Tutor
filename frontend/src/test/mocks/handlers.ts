@@ -1,3 +1,5 @@
+import { scheduleHandlers, resetSchedule } from './schedule';
+import { goalHandlers, resetGoals } from './goals';
 import { http, HttpResponse } from 'msw';
 import { applicationHandlers, resetApplications } from './applications';
 import {
@@ -14,11 +16,41 @@ const persistentMockKey = (authorization: string) =>
 const browserMock = import.meta.env.DEV && !import.meta.env.TEST;
 export function resetMockState() {
   resetApplications();
+  resetGoals();
+  resetSchedule();
   registrations.clear();
   questionnaires.clear();
 }
 export const handlers = [
+  http.get('*/api/gamification/me', () =>
+    HttpResponse.json({
+      points: 15,
+      rank: 1,
+      catalog: [
+        {
+          code: 'profile_completed',
+          title: 'Знакомство',
+          description: 'Заполнить анкету участника',
+          earned: true,
+        },
+      ],
+    }),
+  ),
+  http.get('*/api/gamification/leaderboards/:group', () =>
+    HttpResponse.json([
+      {
+        userId: crypto.randomUUID(),
+        firstName: 'Александра',
+        lastName: 'Константинопольская',
+        rank: 1,
+        points: 15,
+      },
+    ]),
+  ),
   ...applicationHandlers,
+  http.get('*/api/chats', () => HttpResponse.json([])),
+  ...goalHandlers,
+  ...scheduleHandlers,
   http.get('*/api/comparison', ({ request }) => {
     const id = new URL(request.url).searchParams.get('id');
     return id?.startsWith('22222222-')

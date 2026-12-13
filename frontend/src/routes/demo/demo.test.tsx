@@ -1,3 +1,7 @@
+import { http, HttpResponse } from 'msw';
+import { server } from '@/test/mocks/server';
+import { seedMeeting } from '@/test/mocks/schedule';
+import userEvent from '@testing-library/user-event';
 import { screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { renderPage } from '@/test/render';
@@ -5,7 +9,19 @@ import { renderPage } from '@/test/render';
 it.each(['/mentor', '/mentor?session=none'])(
   'shows mentor dashboard variant %s with unavailable mutations',
   async (path) => {
+    if (path.includes('none'))
+      server.use(
+        http.get('*/api/mentors/me/statistics', () =>
+          HttpResponse.json({
+            activeStudents: 0,
+            newApplications: 0,
+            completedSessions: 0,
+            nextSession: null,
+          }),
+        ),
+      );
     renderPage(path, 1);
+    await screen.findByText('Проведено сессий');
     expect(
       await screen.findByRole('heading', { name: 'Главная наставника' }),
     ).toBeVisible();
@@ -19,28 +35,27 @@ it.each(['/mentor', '/mentor?session=none'])(
   },
 );
 it.each([0, 1])('shows role %s calendar with fixture events', async (role) => {
-  renderPage('/calendar', role);
+  seedMeeting({ startsAt: new Date(2035, 10, 5, 12).toISOString() });
+  renderPage('/calendar?month=2035-11', role);
   expect(
     await screen.findByRole('heading', { name: 'Календарь сессий' }),
   ).toBeVisible();
-  expect(screen.getByRole('table')).toHaveTextContent(
-    role ? 'Екатерина Смирнова' : 'Александр Иванов',
-  );
+  expect(await screen.findByRole('table')).toHaveTextContent('Иван Петров');
   expect(!!screen.queryByRole('button', { name: 'Запланировать' })).toBe(
     role === 1,
   );
 });
-it.each([0, 1])('shows role %s goals without task mutations', async (role) => {
+it.each([0, 1])('shows role %s goals without an active pair', async (role) => {
   renderPage('/goals', role);
   expect(
     await screen.findByRole('heading', { name: 'Цели и прогресс' }),
   ).toBeVisible();
-  expect(screen.getAllByRole('progressbar')).toHaveLength(2);
   expect(
-    screen.getByRole('checkbox', { name: 'Создать структуру проекта' }),
-  ).toBeDisabled();
-  if (role)
-    expect(screen.getByRole('button', { name: 'Создать цель' })).toBeDisabled();
+    await screen.findByText(
+      role ? 'Пока нет подопечных' : 'Пока нет наставников',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole('checkbox')).toBeNull();
   const nav = screen.getByRole('navigation');
   expect(
     within(nav).queryByRole('link', { name: 'Награды' }),
@@ -49,4 +64,20 @@ it.each([0, 1])('shows role %s goals without task mutations', async (role) => {
 it('redirects unauthenticated preview access', async () => {
   renderPage('/compare');
   expect(await screen.findByRole('heading', { name: 'Вход' })).toBeVisible();
+});
+
+it('selects a calendar day, navigates between months and opens a meeting', async () => {
+  const user = userEvent.setup();
+  seedMeeting({ startsAt: new Date(2035, 10, 3, 12).toISOString() });
+  renderPage('/calendar?month=2035-11', 1);
+  await screen.findByLabelText('Дата');
+  await user.click(await screen.findByRole('button', { name: '12' }));
+  expect(screen.getByLabelText('Дата')).toHaveValue('2035-11-12');
+  await user.click(screen.getByLabelText('Следующий месяц'));
+  expect(await screen.findByText('На этот месяц сессий нет.')).toBeVisible();
+  await user.click(screen.getByLabelText('Предыдущий месяц'));
+  await user.click(await screen.findByRole('link', { name: 'Подробнее' }));
+  expect(
+    await screen.findByRole('heading', { name: 'Детали сессии' }),
+  ).toBeVisible();
 });

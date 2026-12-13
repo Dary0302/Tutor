@@ -1,3 +1,5 @@
+import { invalidateRewards } from '@/entities/gamification';
+import { SkillPicker } from '@/entities/skill';
 import { useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
@@ -118,6 +120,7 @@ export function QuestionnaireForm({
         })),
       });
       client.setQueryData(questionnaireKey(session.data?.id), result.data);
+      await invalidateRewards(client);
       setNotice('Анкета сохранена.');
     } catch (error) {
       if (error instanceof ApiError) {
@@ -131,8 +134,8 @@ export function QuestionnaireForm({
       );
     }
   });
-  function addSkill() {
-    const name = skillName.trim();
+  function addSkill(value = skillName) {
+    const name = value.trim();
     if (!name) return;
     if (
       watchedSkills.some(
@@ -168,7 +171,7 @@ export function QuestionnaireForm({
           <div className="form-grid">
             {input('firstName', 'Имя *')}
             {input('lastName', 'Фамилия *')}
-            {input('city', 'Город / часовой пояс *')}
+            {input('city', 'Город *')}
             {input(
               'education',
               mentor
@@ -237,10 +240,16 @@ export function QuestionnaireForm({
                   }
                 }}
               />
-              <Button onClick={addSkill} disabled={!skillName.trim()}>
+              <Button onClick={() => addSkill()} disabled={!skillName.trim()}>
                 Добавить
               </Button>
             </div>
+            <SkillPicker
+              load={session.service.api.skills}
+              userId={session.data?.id}
+              label="Выбрать из справочника"
+              choose={(skill) => addSkill(skill.name)}
+            />
             {skills.fields.length ? (
               <ul className="skills">
                 {skills.fields.map((field, index) => {

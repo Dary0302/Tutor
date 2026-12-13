@@ -98,3 +98,32 @@ it.each([undefined, 2])(
     ).toBeVisible();
   },
 );
+
+it('shows extended comparison data when provided by the API', async () => {
+  server.use(
+    http.get('*/api/comparison', () =>
+      HttpResponse.json([
+        {
+          ...mentorQuestionnaireFixture,
+          compatibility: 87,
+          rating: 4.7,
+          about: 'Создаю интерфейсы',
+          reviews: [
+            {
+              author: null,
+              usefulness: 5,
+              communication: 4,
+              punctuality: 5,
+              comment: 'Полезный разбор',
+              createdAt: '2026-01-03T00:00:00Z',
+            },
+          ],
+        },
+      ]),
+    ),
+  );
+  renderPage('/mentors/' + id, 0);
+  expect(await screen.findByText('Полезный разбор')).toBeVisible();
+  expect(screen.getByText('87%')).toBeVisible();
+  expect(screen.getByText('Создаю интерфейсы')).toBeVisible();
+});
