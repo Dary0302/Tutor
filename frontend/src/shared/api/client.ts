@@ -1,3 +1,6 @@
+import { mentorshipApi } from './mentorship';
+import { scheduleApi } from './schedule';
+import { goalApi } from './goals';
 import createClient from 'openapi-fetch';
 import { config } from '@/shared/config';
 import type { paths } from './generated/schema';
@@ -38,6 +41,9 @@ export function createApiClient(
     },
   });
   return {
+    ...goalApi(client),
+    ...mentorshipApi(client),
+    ...scheduleApi(client),
     async createApplication(mentorId: string, letter?: string) {
       const r = await client.POST('/api/applications', {
         body: { mentorId, ...(letter && { letter }) },

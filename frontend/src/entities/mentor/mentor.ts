@@ -39,7 +39,7 @@ export function mentorDuration(form: MentorQuestionnaire) {
 export function mentorFormat(form: MentorQuestionnaire) {
   return ['Онлайн', 'Очно', 'Очно и онлайн'][form.communicationFormat] ?? '—';
 }
-export function mentorSlots(form: MentorQuestionnaire) {
+export function mentorSlots(form: Pick<MentorQuestionnaire, 'availability'>) {
   const days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
   return (
     form.availability?.map(

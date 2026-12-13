@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useSession } from '@/entities/session';
@@ -5,6 +6,7 @@ import { useApplications, useApplicationAction } from '@/entities/applications';
 import { Button, LoadingState } from '@/shared/ui';
 import {
   Participant,
+  RequestParticipant,
   ParticipantDialog,
   ApplicationMatch,
 } from './participants';
@@ -24,6 +26,7 @@ function ListState({
   retry: () => void;
   children: ReactNode;
 }) {
+  const role = useSession().data?.role;
   if (pending) return <LoadingState />;
   if (failed)
     return (
@@ -34,17 +37,63 @@ function ListState({
         </Button>
       </div>
     );
-  if (empty) return <p className="card role-page__empty">Заявок пока нет.</p>;
+  if (empty)
+    return (
+      <section className="card empty-panel">
+        {role !== 2 && <strong>0</strong>}
+        <h2>Заявок пока нет.</h2>
+        <p>
+          {role === 0
+            ? 'Когда вы отправите заявку наставнику, здесь появится её статус. Начните с подбора подходящего наставника.'
+            : role === 1
+              ? 'Когда менти отправит вам заявку на наставничество, она появится здесь.'
+              : 'Новые заявки на наставничество появятся здесь.'}
+        </p>
+        {role !== 2 && (
+          <Link
+            className="button button--primary"
+            to={role === 0 ? '/search' : '/questionnaire'}
+          >
+            {role === 0 ? 'Подобрать наставника' : 'Перейти к анкете'}
+          </Link>
+        )}
+      </section>
+    );
   return children;
 }
-export function MentorApplicationCount() {
-  const { data, service } = useSession();
-  const query = useApplications(
-    data!.id,
-    'mentor',
-    service.api.mentorApplications,
+function DecisionStep({
+  stage,
+  decision,
+  waiting = false,
+}: {
+  stage: 'mentor' | 'curator';
+  decision: boolean | null | undefined;
+  waiting?: boolean;
+}) {
+  const mentor = stage === 'mentor';
+  const state =
+    decision === true
+      ? 'accepted'
+      : decision === false
+        ? 'declined'
+        : waiting
+          ? 'waiting'
+          : 'reviewing';
+  const labels = {
+    accepted: mentor ? 'Принято' : 'Утверждено',
+    declined: 'Отклонено',
+    waiting: 'Ожидает',
+    reviewing: 'Рассматривает',
+  };
+  return (
+    <li data-state={state}>
+      <span aria-hidden="true">
+        {decision == null ? (mentor ? '1' : '2') : decision ? '✓' : '×'}
+      </span>
+      <strong>{mentor ? 'Наставник' : 'Куратор'}</strong>
+      <p>{labels[state]}</p>
+    </li>
   );
-  return query.data?.length ?? '—';
 }
 
 export function StudentApplications() {
@@ -70,6 +119,12 @@ export function StudentApplications() {
       >
         {query.data?.map((application) => {
           const reason = application.reasonForRefusal?.trim();
+          const { tutorAccepted } = application;
+          const mentorAccepted =
+            application.mentorAccepted ??
+            (tutorAccepted != null ? true : reason ? false : null);
+          const rejected =
+            mentorAccepted === false || tutorAccepted === false || !!reason;
           const participant: ParticipantDetails = {
             form: application.questionnaireForm,
             role: 'mentor',
@@ -81,26 +136,20 @@ export function StudentApplications() {
                   {...participant}
                   onDetails={() => setDetails(participant)}
                 />
-                <ApplicationMatch />
+                <ApplicationMatch application={application} />
                 <section
                   className="application-status"
                   aria-label="Статус заявки"
                 >
-                  <ol
-                    className={`application-status__steps${reason ? ' application-status__steps--refused' : ''}`}
-                  >
-                    <li>
-                      <span aria-hidden="true">{reason ? '×' : '1'}</span>
-                      <strong>Наставник</strong>
-                      <p>{reason ? 'Отклонено' : 'Рассматривает'}</p>
-                    </li>
-                    <li>
-                      <span aria-hidden="true">2</span>
-                      <strong>Куратор</strong>
-                      <p>Ожидает</p>
-                    </li>
+                  <ol className="application-status__steps">
+                    <DecisionStep stage="mentor" decision={mentorAccepted} />
+                    <DecisionStep
+                      stage="curator"
+                      decision={tutorAccepted}
+                      waiting={!mentorAccepted}
+                    />
                   </ol>
-                  {!reason && (
+                  {!rejected && !tutorAccepted && (
                     <Button
                       variant="secondary"
                       onClick={() => setCancel(application.id)}
@@ -134,7 +183,11 @@ export function StudentApplications() {
   );
 }
 
-export function MentorApplications() {
+export function MentorApplications({
+  standalone = false,
+}: {
+  standalone?: boolean;
+}) {
   const { data: session, service } = useSession();
   const query = useApplications(
     session!.id,
@@ -145,59 +198,94 @@ export function MentorApplications() {
   const [refuse, setRefuse] = useState<string>();
   const [details, setDetails] = useState<ParticipantDetails>();
   return (
-    <section className="preview-stack">
-      <h2>
-        Заявки на наставничество{' '}
-        <span className="tag">{query.data?.length ?? '—'} новые</span>
-      </h2>
-      <ListState
-        pending={query.isPending}
-        failed={query.isError}
-        empty={!query.data?.length}
-        retry={() => void query.refetch()}
-      >
-        {query.data?.map((application) => {
-          const participant: ParticipantDetails = {
-            form: application.questionnaireForm,
-            role: 'student',
-          };
-          return (
-            <article className="card application-card" key={application.id}>
-              <Participant
-                {...participant}
-                onDetails={() => setDetails(participant)}
-              />
-              <div className="actions">
-                <Button
-                  disabled={action.isPending}
-                  onClick={() =>
-                    action.mutate({
-                      type: 'approve',
-                      role: 'mentor',
-                      id: application.id,
-                    })
-                  }
-                >
-                  Принять
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={action.isPending}
-                  onClick={() => {
-                    action.reset();
-                    setRefuse(application.id);
-                  }}
-                >
-                  Отклонить
-                </Button>
-              </div>
-            </article>
-          );
-        })}
-      </ListState>
-      {action.isError && (
-        <p role="alert">Не удалось принять заявку. {action.error.message}</p>
+    <section className={standalone ? 'mentor-requests__list' : 'preview-stack'}>
+      {!standalone && (
+        <h2 className="mentor-applications-title">
+          <span>Заявки на наставничество</span>
+          <span className="tag">{query.data?.length ?? '—'} новые</span>
+        </h2>
       )}
+      <div className={standalone ? 'request-contents' : 'preview-stack'}>
+        <ListState
+          pending={query.isPending}
+          failed={query.isError}
+          empty={!query.data?.length}
+          retry={() => void query.refetch()}
+        >
+          {standalone && (
+            <section className="card mentor-requests__summary">
+              <h2>Новые заявки</h2>
+              <strong>{query.data?.length}</strong>
+              <p>
+                {query.data?.length === 1 ? 'Ожидает' : 'Ожидают'} вашего
+                решения
+              </p>
+            </section>
+          )}
+          {query.data?.map((application) => {
+            const participant: ParticipantDetails = {
+              form: application.questionnaireForm,
+              role: 'student',
+            };
+            return (
+              <article className="card application-card" key={application.id}>
+                {standalone ? (
+                  <RequestParticipant
+                    form={participant.form}
+                    application={application}
+                  />
+                ) : (
+                  <div className="incoming">
+                    <Participant
+                      {...participant}
+                      onDetails={() => setDetails(participant)}
+                    />
+                    <ApplicationMatch application={application} />
+                  </div>
+                )}
+                {application.letter && <p>{application.letter}</p>}
+                <div className="actions">
+                  {standalone && (
+                    <Button
+                      variant="secondary"
+                      className="mentor-requests__details"
+                      disabled={!participant.form}
+                      onClick={() => setDetails(participant)}
+                    >
+                      Подробнее
+                    </Button>
+                  )}
+                  <Button
+                    disabled={action.isPending}
+                    onClick={() =>
+                      action.mutate({
+                        type: 'approve',
+                        role: 'mentor',
+                        id: application.id,
+                      })
+                    }
+                  >
+                    Принять
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    disabled={action.isPending}
+                    onClick={() => {
+                      action.reset();
+                      setRefuse(application.id);
+                    }}
+                  >
+                    Отклонить
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
+        </ListState>
+        {action.isError && (
+          <p role="alert">Не удалось принять заявку. {action.error.message}</p>
+        )}
+      </div>
       {refuse && (
         <DecisionDialog
           id={refuse}
@@ -251,7 +339,7 @@ export function CuratorApplications() {
                   onDetails={() => setDetails(student)}
                 />
                 <Participant {...mentor} onDetails={() => setDetails(mentor)} />
-                <ApplicationMatch />
+                <ApplicationMatch application={application} />
               </div>
               <div className="approval__actions">
                 <Button

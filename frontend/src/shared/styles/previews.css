@@ -516,6 +516,7 @@
   margin: var(--space-2) 0;
 }
 progress {
+  appearance: none;
   display: block;
   width: 100%;
   height: var(--space-2);
@@ -523,15 +524,15 @@ progress {
   margin: var(--space-3) 0;
 }
 progress::-webkit-progress-bar {
-  background: var(--color-soft);
+  background: var(--progress-track, #dce6f3);
   border-radius: var(--radius-control);
 }
 progress::-webkit-progress-value {
-  background: var(--color-primary);
+  background: #3868bc;
   border-radius: var(--radius-control);
 }
 progress::-moz-progress-bar {
-  background: var(--color-primary);
+  background: #3868bc;
   border-radius: var(--radius-control);
 }
 .calendar .row h2 {

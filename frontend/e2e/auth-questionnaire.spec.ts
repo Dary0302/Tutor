@@ -39,7 +39,7 @@ for (const role of ['Менти', 'Наставник']) {
     }
     await page.getByLabel('Имя *', { exact: true }).fill('Анна');
     await page.getByLabel('Фамилия *', { exact: true }).fill('Иванова');
-    await page.getByLabel('Город / часовой пояс *').fill('Москва, UTC+3');
+    await page.getByLabel('Город *').fill('Москва');
     await page
       .getByLabel(
         role === 'Менти'

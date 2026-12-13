@@ -74,13 +74,21 @@ it.each([0, 1])(
     ).toHaveTextContent('А');
     await client.invalidateQueries({ queryKey: ['questionnaire'] });
     expect(name).toHaveValue('Мария');
+    await user.click(screen.getByText('Выбрать из справочника'));
+    await user.click(
+      await within(screen.getByRole('dialog')).findByText('Далее'),
+    );
+    await user.click(await screen.findByText('Kotlin'));
     await user.click(screen.getByRole('button', { name: 'Сохранить' }));
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Анкета сохранена.',
     );
     expect(saved).toMatchObject({
       firstName: 'Мария',
-      skills: [{ name: 'TypeScript', skillLevel: 0 }],
+      skills: [
+        { name: 'TypeScript', skillLevel: 0 },
+        { name: 'Kotlin', skillLevel: 0 },
+      ],
     });
     expect(
       screen.getByRole('button', { name: 'Меню профиля' }),
