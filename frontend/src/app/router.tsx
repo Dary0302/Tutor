@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router';
+import { ProductRoute } from '@/routes/product';
 import { HomeRoute } from '@/routes/home';
 import { NotFoundRoute } from '@/routes/not-found';
 import { ErrorState, LoadingState } from '@/shared/ui';
@@ -51,6 +52,12 @@ export const routeObjects = [
         }),
       },
       {
+        path: 'session',
+        lazy: async () => ({
+          Component: (await import('@/routes/demo')).MeetingRoute,
+        }),
+      },
+      {
         path: 'calendar',
         lazy: async () => ({
           Component: (await import('@/routes/demo')).CalendarRoute,
@@ -59,7 +66,7 @@ export const routeObjects = [
       {
         path: 'goals',
         lazy: async () => ({
-          Component: (await import('@/routes/demo')).GoalsRoute,
+          Component: (await import('@/routes/goals')).GoalsRoute,
         }),
       },
       {
@@ -74,6 +81,30 @@ export const routeObjects = [
           Component: (await import('@/routes/applications')).ApprovalQueueRoute,
         }),
       },
+      {
+        path: 'goal',
+        lazy: async () => ({
+          Component: (await import('@/routes/goals')).GoalEditorRoute,
+        }),
+      },
+      ...[
+        'partners',
+        'chat',
+        'support',
+        'tickets',
+        'content',
+        'faq',
+        'agreement',
+        'recovery',
+        'reset',
+        'requests',
+        'student',
+        'review',
+        'finish',
+      ].map((path) => ({
+        path,
+        element: <ProductRoute key={path} page={path} />,
+      })),
       { path: '*', element: <NotFoundRoute /> },
     ],
   },

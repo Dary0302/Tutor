@@ -1,4 +1,6 @@
-import { Button, Input, Select } from '@/shared/ui';
+import { useSession } from '@/entities/session';
+import { SkillPicker } from '@/entities/skill';
+import { Dialog, Button, Input, Select } from '@/shared/ui';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import {
@@ -16,6 +18,14 @@ export function SearchFilters({
   applied: URLSearchParams;
   onApply: (filters: URLSearchParams) => void;
 }) {
+  const session = useSession();
+  const [skills, setSkills] = useState(() =>
+    applied
+      .getAll('skill')
+      .map((id) => ({ id, name: applied.get('skill-' + id) || id })),
+  );
+  const [duration, setDuration] = useState(applied.getAll('duration'));
+  const [editing, setEditing] = useState<string[]>();
   const [errors, setErrors] = useState<{
     hoursFrom?: string;
     hoursTo?: string;
@@ -41,15 +51,44 @@ export function SearchFilters({
       <h2>Фильтры</h2>
       <fieldset className="search-filters__group">
         <legend>Навыки</legend>
-        <div className="search-filters__skills">
-          <Button variant="secondary" disabled>
-            Добавить навык
-            <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true">
-              <path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" />
-            </svg>
-          </Button>
+        <div className="tags">
+          {skills.map((skill) => (
+            <span className="tag" key={skill.id}>
+              <input type="hidden" name="skill" value={skill.id} />
+              <input
+                type="hidden"
+                name={'skill-' + skill.id}
+                value={skill.name}
+              />
+              <button
+                type="button"
+                aria-label={'Удалить навык ' + skill.name}
+                onClick={() =>
+                  setSkills(skills.filter((x) => x.id !== skill.id))
+                }
+              >
+                {skill.name} ×
+              </button>
+            </span>
+          ))}
         </div>
+        <SkillPicker
+          load={session.service.api.skills}
+          userId={session.data?.id}
+          selected={skills.map((x) => x.id)}
+          choose={(skill) => setSkills([...skills, skill])}
+        />
       </fieldset>
+      <Select
+        name="format"
+        label="Формат встреч"
+        defaultValue={applied.get('format') ?? ''}
+      >
+        <option value="">Любой</option>
+        <option value="0">Онлайн</option>
+        <option value="1">Очно</option>
+        <option value="2">Гибридный</option>
+      </Select>
       <Select
         name="experience"
         label="Опыт"
@@ -61,6 +100,55 @@ export function SearchFilters({
           </option>
         ))}
       </Select>
+      <fieldset className="search-filters__group">
+        <legend>Длительность</legend>
+        {duration.map((m) => (
+          <input key={m} type="hidden" name="duration" value={m} />
+        ))}
+        <button
+          type="button"
+          className="field__control spread"
+          aria-label="Выбрать длительность"
+          onClick={() => setEditing(duration)}
+        >
+          {duration.map((m) => m + ' мес.').join(', ') || 'Любая'}
+          <span>⌄</span>
+        </button>
+        {editing && (
+          <Dialog
+            title="Длительность"
+            description="Можно выбрать несколько"
+            onClose={() => setEditing(undefined)}
+          >
+            <div className="flow">
+              {['1', '3', '6'].map((m) => (
+                <label key={m}>
+                  <input
+                    type="checkbox"
+                    checked={editing.includes(m)}
+                    onChange={(e) =>
+                      setEditing(
+                        e.target.checked
+                          ? [...editing, m].sort()
+                          : editing.filter((x) => x !== m),
+                      )
+                    }
+                  />{' '}
+                  {m} мес.
+                </label>
+              ))}
+              <Button
+                onClick={() => {
+                  setDuration(editing);
+                  setEditing(undefined);
+                }}
+              >
+                Применить
+              </Button>
+            </div>
+          </Dialog>
+        )}
+      </fieldset>
       <fieldset className="search-filters__group">
         <legend>Дни недели</legend>
         <ul className="search-filters__days">
@@ -131,6 +219,14 @@ export function SearchFilters({
           </option>
         ))}
       </Select>
+      {applied.size > 0 && (
+        <Button
+          variant="secondary"
+          onClick={() => onApply(new URLSearchParams())}
+        >
+          Очистить фильтры
+        </Button>
+      )}
       <Button className="search-filters__apply" type="submit">
         Применить
       </Button>

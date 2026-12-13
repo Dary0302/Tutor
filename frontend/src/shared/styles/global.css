@@ -5,6 +5,8 @@
 @import './forms.css';
 @import './previews.css';
 @import './applications.css';
+@import './layout.css';
+@import './palette.css';
 
 :root {
   --auth-decoration: url('/assets/auth-decoration.svg');
@@ -17,14 +19,14 @@
   --color-match: #247d76;
   --color-success-background: #e5f4ef;
   --color-inactive: #f1f5f9;
-  --page-gutter: 3rem;
+  --page-gutter: clamp(1rem, 4vw, 3rem);
   --content-max-width: 100rem;
   --content-width: min(
     var(--content-max-width),
     calc(100% - 2 * var(--page-gutter))
   );
   --wide-content-width: var(--content-width);
-  --header-height: 5.75rem;
+  --header-height: 6.125rem;
   --header-logo-font-size: 1.5rem;
   --header-nav-font-size: 0.8125rem;
   --header-content-width: var(--content-width);
@@ -86,7 +88,7 @@
   --font-small: 0.875rem;
   --font-body: 1rem;
   --font-heading: 1.75rem;
-  --font-title: 2.25rem;
+  --font-title: clamp(1.75rem, 3vw, 2.625rem);
   --font-hero: 2.875rem;
   --radius-control: 0.625rem;
   --radius-card: 1.25rem;
@@ -99,13 +101,13 @@
   --color-surface: #ffffff;
   --color-text: #1e304c;
   --color-muted: #677b96;
-  --color-accent: #364fbd;
-  --color-border: #dee3ec;
+  --color-accent: #315fa8;
+  --color-border: #d8e4f2;
   --font-family: 'Inter Variable', Inter, system-ui, sans-serif;
-  --font-weight-heading: 700;
+  --font-weight-heading: 600;
   --line-height-heading: 1.2;
   --line-height-body: 1.5;
-  --desktop-min-width: 80rem;
+  --desktop-min-width: 0;
   --radius-panel: 1.25rem;
   color: var(--color-text);
   background: var(--color-background);
