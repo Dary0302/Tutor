@@ -1,3 +1,4 @@
+import { mentorQuestionnaireFixture } from '../fixtures/api';
 import { http, HttpResponse } from 'msw';
 import type { Goal } from '@/shared/api';
 import { hasPair } from './applications';
@@ -42,7 +43,7 @@ export const goalHandlers = [
               id: pairId,
               partnerId: studentId,
               status: 'Active',
-              profile: { firstName: 'Мария' },
+              profile: mentorQuestionnaireFixture,
             },
           ]
         : [],

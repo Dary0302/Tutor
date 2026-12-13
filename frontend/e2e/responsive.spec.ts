@@ -119,6 +119,28 @@ for (const [role, ...paths] of groups) {
           return document.documentElement.scrollWidth - window.innerWidth;
         });
         expect.soft(overflow, path + ' @ ' + width).toBe(0);
+        if (path === '/partners?empty') {
+          await expect(page.locator('.pair-grid .empty-panel')).toBeVisible();
+          const main = page.getByRole('main');
+          if (role === 'mentor') {
+            await expect(
+              main.getByRole('link', { name: 'Заявки', exact: true }),
+            ).toHaveCount(0);
+          }
+          const button = main.getByRole('link', {
+            name: role === 'mentor' ? 'К заявкам' : 'Подобрать наставника',
+            exact: true,
+          });
+          await expect(button).toHaveCount(1);
+          const offset = await button.evaluate((link) => {
+            const panel = link.closest('.empty-panel')!.getBoundingClientRect();
+            const box = link.getBoundingClientRect();
+            return Math.abs(
+              panel.left + panel.width / 2 - box.left - box.width / 2,
+            );
+          });
+          expect(offset).toBeLessThan(1);
+        }
       }
     }
   });

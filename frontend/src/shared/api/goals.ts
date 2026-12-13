@@ -94,6 +94,20 @@ export function goalApi(client: Client<paths>) {
         if (index >= data.totalPages || !data.items.length) return items;
       }
     },
+    async currentGoal(pairId: string, signal: AbortSignal) {
+      for (const Status of [0, 3] as const) {
+        const r = await client.GET('/api/goals', {
+          params: { query: { PairId: pairId, Status, Page: 1, PageSize: 1 } },
+          signal,
+          parseAs: 'text',
+        });
+        const item = page(
+          goal.refine((g) => g.pairId === pairId && g.status === Status),
+        ).parse(decode(r)).items[0];
+        if (item) return item;
+      }
+      return null;
+    },
     async goals(pairId: string, index: number, signal: AbortSignal) {
       const r = await client.GET('/api/goals', {
         params: { query: { PairId: pairId, Page: index, PageSize: 10 } },

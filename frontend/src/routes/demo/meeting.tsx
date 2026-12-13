@@ -276,11 +276,19 @@ export function MeetingRoute() {
             ) : (
               <>
                 <div className="actions">
-                  <Button aria-disabled="true">Написать</Button>
+                  <Link
+                    className="button button--primary"
+                    to={'/chat?id=' + m.pairId}
+                  >
+                    Написать
+                  </Link>
                   {!mentor && future && m.status === 0 && (
-                    <Button variant="secondary" aria-disabled="true">
+                    <Link
+                      className="button button--secondary"
+                      to={'/chat?id=' + m.pairId}
+                    >
                       Обсудить перенос с наставником
-                    </Button>
+                    </Link>
                   )}
                   {actions.map((a) => (
                     <Link
@@ -316,9 +324,18 @@ export function MeetingRoute() {
               />
             )}
             <span>{mentor ? 'Подопечный' : 'Наставник'}</span>
-            <Button variant="secondary" onClick={() => setProfile(true)}>
-              Открыть профиль
-            </Button>
+            {mentor ? (
+              <Link
+                className="button button--secondary"
+                to={'/student?id=' + m.pairId}
+              >
+                Открыть профиль
+              </Link>
+            ) : (
+              <Button variant="secondary" onClick={() => setProfile(true)}>
+                Открыть профиль
+              </Button>
+            )}
             {profile && (
               <ParticipantProfile
                 pairId={m.pairId}
