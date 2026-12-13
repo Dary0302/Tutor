@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { MentorSearchQuery } from '@/shared/api';
 
 export const experienceOptions = [
@@ -52,6 +53,19 @@ function validHours(hours: number | undefined) {
 
 export function normalizeFilters(source: Source) {
   const filters = new URLSearchParams();
+  const format = read(source, 'format');
+  if (['0', '1', '2'].includes(format)) filters.set('format', format);
+  for (const value of source.getAll('skill')) {
+    if (
+      typeof value !== 'string' ||
+      !z.uuid().safeParse(value).success ||
+      filters.getAll('skill').includes(value)
+    )
+      continue;
+    filters.append('skill', value);
+    const label = read(source, 'skill-' + value).slice(0, 255);
+    if (label) filters.set('skill-' + value, label);
+  }
   const experience = read(source, 'experience');
   const places = read(source, 'places');
   const rating = read(source, 'rating');
@@ -137,7 +151,12 @@ export function readSearchCriteria(params: URLSearchParams) {
     .map(([day]) => day)
     .filter((day) => selectedDays.includes(String(day)));
   const duration = filters.getAll('duration').map(Number);
+  const format = filters.get('format');
   const query: MentorSearchQuery = {
+    ...(format !== null && {
+      CommunicationFormat: format === '0' ? 0 : format === '1' ? 1 : 2,
+    }),
+    ...(filters.has('skill') && { SkillIds: filters.getAll('skill') }),
     ...(duration.length && { DurationMonths: duration }),
     Page: page,
     PageSize: pageSize,

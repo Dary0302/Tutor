@@ -71,9 +71,7 @@ it('renders live cards and keeps actions that require future integrations disabl
   expect(unrated.queryByText('совместимость')).not.toBeInTheDocument();
   expect(unrated.queryByLabelText(/Рейтинг/)).not.toBeInTheDocument();
   const filters = within(screen.getByRole('form', { name: 'Фильтры' }));
-  expect(
-    filters.getByRole('button', { name: 'Добавить навык' }),
-  ).toBeDisabled();
+  expect(filters.getByRole('button', { name: 'Добавить навык' })).toBeEnabled();
   expect(filters.queryByText('Python')).not.toBeInTheDocument();
 });
 
@@ -192,4 +190,33 @@ it('validates hours, applies the other filters, and restores the URL state on na
   expect(screen.getByLabelText('Сортировка')).toHaveValue('1');
   expect(screen.getByLabelText('Опыт')).toHaveValue('');
   expect(screen.getByLabelText('Понедельник')).not.toBeChecked();
+});
+
+it('restores skill and format after clearing filters and going back', async () => {
+  const requests = interceptSearch((p) => result(p));
+  const user = userEvent.setup();
+  const { router } = renderPage('/search', 0);
+  await user.click(await screen.findByText('Добавить навык'));
+  await user.click(
+    await within(screen.getByRole('dialog')).findByText('Далее'),
+  );
+  await user.click(await screen.findByText('Kotlin'));
+  await user.click(screen.getByText('Добавить навык'));
+  await user.click(
+    await within(screen.getByRole('dialog')).findByText('TypeScript'),
+  );
+  await user.selectOptions(screen.getByLabelText('Формат встреч'), '0');
+  await user.click(screen.getByText('Применить'));
+  await waitFor(() =>
+    expect(requests.at(-1)?.get('CommunicationFormat')).toBe('0'),
+  );
+  expect(requests.at(-1)?.getAll('SkillIds')).toHaveLength(2);
+  expect(requests.at(-1)?.getAll('SkillIds')).toEqual(
+    new URLSearchParams(router.state.location.search).getAll('skill'),
+  );
+  await user.click(screen.getByText('Очистить фильтры'));
+  expect(router.state.location.search).toBe('');
+  await act(() => router.navigate(-1));
+  expect(await screen.findByLabelText('Удалить навык Kotlin')).toBeVisible();
+  expect(screen.getByLabelText('Формат встреч')).toHaveValue('0');
 });

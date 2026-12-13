@@ -60,7 +60,7 @@ export const routeObjects = [
       {
         path: 'goals',
         lazy: async () => ({
-          Component: (await import('@/routes/demo')).GoalsRoute,
+          Component: (await import('@/routes/goals')).GoalsRoute,
         }),
       },
       {
@@ -73,6 +73,12 @@ export const routeObjects = [
         path: 'approval-queue',
         lazy: async () => ({
           Component: (await import('@/routes/applications')).ApprovalQueueRoute,
+        }),
+      },
+      {
+        path: 'goal',
+        lazy: async () => ({
+          Component: (await import('@/routes/goals')).GoalEditorRoute,
         }),
       },
       ...[
@@ -90,7 +96,6 @@ export const routeObjects = [
         'session',
         'review',
         'finish',
-        'goal',
       ].map((path) => ({
         path,
         element: <ProductRoute key={path} page={path} />,

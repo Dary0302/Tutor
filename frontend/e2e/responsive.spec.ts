@@ -96,6 +96,24 @@ for (const [role, ...paths] of groups) {
       }
       for (const width of [1920, 1280, 768, 360]) {
         await page.setViewportSize({ width, height: 900 });
+        const overlap = await page
+          .locator('label > textarea.field__control:enabled')
+          .evaluateAll((fields) =>
+            fields.some((field) => {
+              const label = field.parentElement!;
+              const text = document.createRange();
+              text.setStart(label, 0);
+              text.setEndBefore(field);
+              (field as HTMLTextAreaElement).focus({ preventScroll: true });
+              const style = getComputedStyle(field);
+              const edge =
+                field.getBoundingClientRect().top -
+                parseFloat(style.outlineWidth) -
+                parseFloat(style.outlineOffset);
+              return text.getBoundingClientRect().bottom > edge;
+            }),
+          );
+        expect.soft(overlap, path + ' @ ' + width).toBe(false);
         const overflow = await page.evaluate(async () => {
           await document.fonts.ready;
           return document.documentElement.scrollWidth - window.innerWidth;

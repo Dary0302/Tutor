@@ -11,8 +11,6 @@ const titles: Record<string, string> = {
   move: 'Перенос сессии',
   cancel: 'Отмена сессии',
   confirm: 'Подтверждение проведения сессии',
-  goal: 'Редактирование цели',
-  return: 'Возврат цели на доработку',
 };
 const submit: Record<string, string> = {
   support: 'Отправить обращение',
@@ -21,8 +19,6 @@ const submit: Record<string, string> = {
   move: 'Сохранить новое время',
   cancel: 'Отменить сессию',
   confirm: 'Подтвердить проведение',
-  goal: 'Сохранить изменения',
-  return: 'Вернуть на доработку',
 };
 
 export function ParticipantForm({
@@ -34,7 +30,6 @@ export function ParticipantForm({
 }) {
   const [params] = useSearchParams();
   const [done, setDone] = useState(false);
-  const [count, setCount] = useState(2);
   const requested = Number(params.get('event') ?? 0);
   const event =
     Number.isInteger(requested) &&
@@ -49,8 +44,8 @@ export function ParticipantForm({
   const action = params.get('action') ?? '';
   const mode =
     role === 1 &&
-    ((page === 'session' && ['move', 'cancel', 'confirm'].includes(action)) ||
-      (page === 'goal' && action === 'return'))
+    page === 'session' &&
+    ['move', 'cancel', 'confirm'].includes(action)
       ? action
       : page;
   const back =
@@ -58,9 +53,7 @@ export function ParticipantForm({
       ? mode === 'session'
         ? '/calendar'
         : '/session?event=' + event
-      : page === 'goal'
-        ? '/goals'
-        : '/partners';
+      : '/partners';
   const topic = role
     ? ['Разбор ML-проекта', 'Архитектура сервиса'][event]
     : meetings[event];
@@ -74,11 +67,9 @@ export function ParticipantForm({
           ? mode === 'session'
             ? 'К календарю'
             : 'К деталям сессии'
-          : page === 'goal'
-            ? 'К целям и прогрессу'
-            : role
-              ? 'К моим подопечным'
-              : 'К моим наставникам'}
+          : role
+            ? 'К моим подопечным'
+            : 'К моим наставникам'}
       </Link>
       <div className="two-columns">
         <form
@@ -94,10 +85,7 @@ export function ParticipantForm({
               setError('Окончание должно быть позже начала');
               return;
             }
-            if (mode === 'return' && !values.has('task')) {
-              setError('Выберите задачу для доработки');
-              return;
-            }
+
             setError('');
             setDone(true);
           }}
@@ -218,75 +206,22 @@ export function ParticipantForm({
               </Select>
             </>
           )}
-          {mode === 'goal' && (
-            <>
-              <Input
-                required
-                label="Название цели *"
-                defaultValue="Сверстать дашборд"
-              />
-              <Select label="Навык *">
-                <option>HTML</option>
-                <option>CSS</option>
-              </Select>
-              <h2>Задачи</h2>
-              <p>
-                ✓ Создать структуру проекта
-                <br />✓ Разметить шапку дашборда
-                <br />✓ Разметить карточки показателей
-              </p>
-              {Array.from({ length: count }, (_, i) => (
-                <Input
-                  key={i}
-                  label={'Задача ' + (i + 4)}
-                  required
-                  defaultValue={
-                    ['Добавить форму фильтрации', 'Проверить HTML валидатором'][
-                      i
-                    ] ?? ''
-                  }
-                />
-              ))}
-              <Button variant="secondary" onClick={() => setCount(count + 1)}>
-                + Добавить задачу
-              </Button>
-            </>
-          )}
-          {mode === 'return' && (
-            <>
-              <h2>Вернуть цель на доработку?</h2>
-              <p>Отмеченные задачи нужно будет выполнить повторно.</p>
-              {[
-                'Добавить адаптивные состояния',
-                'Проверить отображение на мобильных',
-                'Проверить результат в браузере',
-              ].map((t) => (
-                <label key={t}>
-                  <input type="checkbox" name="task" value={t} /> {t}
-                </label>
-              ))}
-            </>
-          )}
           {mode !== 'session' && (
             <>
-              {mode !== 'goal' && (
-                <label>
-                  {mode === 'support'
-                    ? 'Описание *'
-                    : mode === 'move'
-                      ? 'Причина переноса'
-                      : mode === 'cancel'
-                        ? 'Причина отмены *'
-                        : mode === 'return'
-                          ? 'Комментарий наставника *'
-                          : 'Комментарий'}
-                  <textarea
-                    rows={5}
-                    required={['support', 'cancel', 'return'].includes(mode)}
-                    className="field__control"
-                  />
-                </label>
-              )}
+              <label className="field">
+                {mode === 'support'
+                  ? 'Описание *'
+                  : mode === 'move'
+                    ? 'Причина переноса'
+                    : mode === 'cancel'
+                      ? 'Причина отмены *'
+                      : 'Комментарий'}
+                <textarea
+                  rows={5}
+                  required={['support', 'cancel'].includes(mode)}
+                  className="field__control"
+                />
+              </label>
               <div className="actions">
                 <Button disabled={done} type="submit">
                   {submit[mode]}
