@@ -1,4 +1,4 @@
-import { Link, NavLink, useSearchParams } from 'react-router';
+import { Link, NavLink, useLocation, useSearchParams } from 'react-router';
 import { comparisonAddress, comparisonIds } from '@/shared/lib';
 import { Button } from './controls';
 import { useState } from 'react';
@@ -11,7 +11,7 @@ export function Brand() {
   );
 }
 const menti = [
-  ['Мои наставники', null],
+  ['Мои наставники', '/partners'],
   ['Подбор и поиск', '/search'],
   ['Сравнение', '/compare'],
   ['Мои заявки', '/applications'],
@@ -21,15 +21,17 @@ const menti = [
 ];
 const mentor = [
   ['Главная', '/mentor'],
-  ['Мои подопечные', null],
-  ['Заявки', null],
+  ['Мои подопечные', '/partners'],
+  ['Заявки', '/requests'],
   ['Календарь', '/calendar'],
+  ['Цели и прогресс', '/goals'],
   ['Награды', '/rewards'],
 ];
 const curator = [
+  ['Главная', '/'],
   ['Очередь на утверждение', '/approval-queue'],
-  ['Обращения', null],
-  ['Контент', null],
+  ['Обращения', '/tickets'],
+  ['Контент', '/content'],
 ];
 export function SiteHeader({
   role,
@@ -42,9 +44,26 @@ export function SiteHeader({
 }) {
   const [open, setOpen] = useState(false);
   const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const section =
+    (
+      {
+        chat: '/partners',
+        student: '/partners',
+        support: '/partners',
+        review: '/partners',
+        finish: '/partners',
+        session: '/calendar',
+        goal: '/goals',
+        mentors: '/search',
+      } as Record<string, string>
+    )[pathname.split('/')[1] ?? ''] ??
+    (pathname === '/' && role === 1 ? '/mentor' : pathname);
   const selection = comparisonIds(params);
   return (
     <header
+      data-section={pathname}
+      data-role={role === 1 ? 'mentor' : undefined}
       className={
         role === undefined ? 'site-header site-header--guest' : 'site-header'
       }
@@ -59,7 +78,11 @@ export function SiteHeader({
                   <li key={label}>
                     {path ? (
                       <NavLink
-                        className="site-header__link"
+                        className={
+                          section === path && pathname !== path
+                            ? 'site-header__link active'
+                            : 'site-header__link'
+                        }
                         to={
                           path === '/compare' || path === '/search'
                             ? comparisonAddress(path, selection)
@@ -99,7 +122,19 @@ export function SiteHeader({
                   Моя анкета
                 </Link>
               )}
-              <div className="profile-menu">
+              <div
+                className="profile-menu"
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget))
+                    setOpen(false);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    setOpen(false);
+                    event.currentTarget.querySelector('button')?.focus();
+                  }
+                }}
+              >
                 <Button
                   variant="secondary"
                   className="profile-menu__trigger"
@@ -126,15 +161,30 @@ export function SiteHeader({
                   )}
                 </Button>
                 {open && (
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setOpen(false);
-                      onLogout();
-                    }}
-                  >
-                    Выйти из аккаунта
-                  </Button>
+                  <div className="account-popover">
+                    {role < 2 && (
+                      <>
+                        <Link onClick={() => setOpen(false)} to="/chat">
+                          Чат
+                        </Link>
+                        <Link onClick={() => setOpen(false)} to="/support">
+                          Обращение к куратору
+                        </Link>
+                      </>
+                    )}
+                    <Link onClick={() => setOpen(false)} to="/faq">
+                      FAQ
+                    </Link>
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setOpen(false);
+                        onLogout();
+                      }}
+                    >
+                      Выйти из аккаунта
+                    </Button>
+                  </div>
                 )}
               </div>
             </>
@@ -163,13 +213,13 @@ export function SiteFooter() {
               <span aria-disabled="true">Новости</span>
             </li>
             <li>
-              <span aria-disabled="true">FAQ</span>
+              <Link to="/faq">FAQ</Link>
             </li>
           </ul>
         </section>
         <section>
           <h2>Документы</h2>
-          <span aria-disabled="true">Пользовательское соглашение</span>
+          <Link to="/agreement">Пользовательское соглашение</Link>
         </section>
         <section>
           <h2>Контакты</h2>

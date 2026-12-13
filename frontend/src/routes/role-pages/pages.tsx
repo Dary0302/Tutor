@@ -15,9 +15,9 @@ export function RewardsRoute() {
       </header>
       <div className="role-page__columns">
         <section className="card role-page__tile role-page__tile--summary">
-          <h2>Баланс</h2>
+          <h2>Заработанные баллы</h2>
           <strong>{reward.points} баллов</strong>
-          <p>Накоплено за активность</p>
+          <p>За активность в программе наставничества</p>
         </section>
         <section className="card role-page__tile role-page__tile--summary">
           <h2>Место в рейтинге</h2>
@@ -26,23 +26,15 @@ export function RewardsRoute() {
         </section>
       </div>
       <section className="role-page__badges">
-        <h2>Мои бейджи</h2>
+        <h2>
+          Мои достижения · {reward.badges.filter(([earned]) => earned).length}{' '}
+          из {reward.badges.length}
+        </h2>
         <ul className="role-page__columns role-page__list">
-          {reward.badges.map(([icon, title, text]) => (
+          {reward.badges.map(([earned, title, text]) => (
             <li className="card role-page__badge" key={title}>
-              <span aria-hidden="true">
-                {icon === '★' ? (
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="m12 2 3 6 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1Z" />
-                  </svg>
-                ) : (
-                  icon
-                )}
+              <span className={earned ? 'earned' : ''}>
+                {earned ? '✓ Получено' : '○ Не получено'}
               </span>
               <div>
                 <h3>{title}</h3>

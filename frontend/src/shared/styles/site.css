@@ -259,3 +259,34 @@
   text-align: center;
   max-width: var(--auth-width);
 }
+
+@media (width > 90rem) {
+  .site-header[data-role='mentor'] {
+    --wordmark-gap: 0.75rem;
+    --profile-size: 2.625rem;
+  }
+  .site-header[data-role='mentor']
+    :is(.site-header__inner, .site-header__account) {
+    gap: 1.5rem;
+  }
+  .site-header[data-role='mentor'] .brand {
+    min-width: 13.625rem;
+  }
+  .site-header[data-role='mentor'] .brand__mark {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .site-header[data-role='mentor'] nav {
+    margin-left: 0;
+  }
+  .site-header[data-role='mentor'] .site-header__nav {
+    gap: 1.25rem;
+  }
+  .site-header[data-role='mentor'] .site-header__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.625rem;
+    padding-inline: 0.875rem;
+    box-shadow: none;
+  }
+}

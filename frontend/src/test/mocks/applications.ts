@@ -61,6 +61,8 @@ export const applicationHandlers = [
       read().map((item) => ({
         id: item.id,
         questionnaireForm: mentorQuestionnaireFixture,
+        mentorAccepted: item.mentorApproved,
+        tutorAccepted: item.tutorApproved,
         reasonForRefusal: item.reasonForRefusal,
       })),
     ),
@@ -120,3 +122,6 @@ export const applicationHandlers = [
     },
   ),
 ];
+
+export const hasPair = () =>
+  read().some((a) => a.mentorApproved && a.tutorApproved);

@@ -175,6 +175,8 @@ it('accepts a raw array, nullable questionnaire and neutral missing values', asy
   expect(
     await screen.findByRole('heading', { name: 'Анкета недоступна' }),
   ).toBeVisible();
+  expect(screen.queryByText('Совместимость')).not.toBeInTheDocument();
+  expect(screen.queryByText('Общие слоты')).not.toBeInTheDocument();
   expect(
     screen.getAllByRole('button', { name: 'Отменить заявку' }),
   ).toHaveLength(2);
@@ -199,4 +201,37 @@ it.each([
   renderPage(path, role);
   expect(await screen.findByRole('heading', { name: heading })).toBeVisible();
   expect(requests).toBe(0);
+});
+
+it('renders actual matching data and the curator decision', async () => {
+  server.use(
+    http.get('*/api/applications', () =>
+      HttpResponse.json({
+        listApp: [
+          {
+            id: crypto.randomUUID(),
+            questionnaireForm: mentorQuestionnaireFixture,
+            mentorAccepted: true,
+            tutorAccepted: false,
+            compatibility: 0,
+            commonMonths: { min: 2, max: 5 },
+            commonSlots: [
+              {
+                dayOfWeek: 'Tuesday',
+                startTime: '12:00:00',
+                endTime: '13:00:00',
+              },
+            ],
+          },
+        ],
+      }),
+    ),
+  );
+  renderPage('/applications', 0);
+  expect(await screen.findByText('0%')).toBeVisible();
+  expect(screen.getByText('Вт 12:00–13:00')).toBeVisible();
+  expect(screen.getByText('Сроки совпадают · 2–5 мес.')).toBeVisible();
+  expect(screen.getByText('Принято')).toBeVisible();
+  expect(screen.getByText('Отклонено')).toBeVisible();
+  expect(screen.queryByText('Отменить заявку')).not.toBeInTheDocument();
 });
