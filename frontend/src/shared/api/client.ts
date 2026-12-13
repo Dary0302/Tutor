@@ -1,3 +1,4 @@
+import { gamificationApi } from './gamification';
 import { mentorshipApi } from './mentorship';
 import { scheduleApi } from './schedule';
 import { goalApi } from './goals';
@@ -42,6 +43,7 @@ export function createApiClient(
   });
   return {
     ...goalApi(client),
+    ...gamificationApi(client),
     ...mentorshipApi(client),
     ...scheduleApi(client),
     async createApplication(mentorId: string, letter?: string) {

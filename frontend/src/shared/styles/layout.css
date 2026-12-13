@@ -18,22 +18,21 @@
 .role-page__ranking {
   list-style: none;
   padding-inline-start: 0;
-  counter-reset: place;
 }
 .role-page__ranking li {
   display: flex;
   align-items: center;
   gap: 1rem;
-  counter-increment: place;
 }
-.role-page__ranking li::before {
-  content: counter(place);
+.role-page__ranking li > .role-page__rank {
   background: var(--color-soft);
   color: var(--color-primary);
   border-radius: 2rem;
   padding: 0.25rem 1rem;
 }
 .role-page__ranking li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
   flex: 1;
   flex-wrap: wrap;
 }

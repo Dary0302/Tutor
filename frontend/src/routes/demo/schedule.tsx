@@ -1,3 +1,4 @@
+import { invalidateRewards } from '@/entities/gamification';
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSession } from '@/entities/session';
@@ -55,6 +56,7 @@ export function useSave() {
   return useMutation({
     mutationFn: (save: () => Promise<void>) => save(),
     retry: false,
+    onSuccess: () => invalidateRewards(cache),
     onSettled: () => cache.invalidateQueries({ queryKey: ['schedule'] }),
   });
 }

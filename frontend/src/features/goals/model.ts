@@ -1,3 +1,4 @@
+import { invalidateRewards } from '@/entities/gamification';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from '@/entities/session';
 import { ApiError } from '@/shared/api';
@@ -19,6 +20,7 @@ export function useGoalAction() {
   return useMutation({
     mutationFn: (run: () => Promise<unknown>) => run(),
     retry: false,
+    onSuccess: () => invalidateRewards(cache),
     onSettled: () =>
       cache.invalidateQueries({ queryKey: ['learning', data?.id] }),
   });
