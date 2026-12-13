@@ -1,3 +1,4 @@
+import { scheduleApi } from './schedule';
 import { goalApi } from './goals';
 import createClient from 'openapi-fetch';
 import { config } from '@/shared/config';
@@ -40,6 +41,7 @@ export function createApiClient(
   });
   return {
     ...goalApi(client),
+    ...scheduleApi(client),
     async createApplication(mentorId: string, letter?: string) {
       const r = await client.POST('/api/applications', {
         body: { mentorId, ...(letter && { letter }) },

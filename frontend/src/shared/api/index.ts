@@ -16,3 +16,4 @@ export type {
   CuratorApplication,
 } from './runtime';
 export type { Goal, Skill } from './goals';
+export type { Meeting, MeetingDetails } from './schedule';

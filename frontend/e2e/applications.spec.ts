@@ -86,9 +86,40 @@ test('application lifecycle and confirmation dialogs across three roles', async 
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.goto('/mentor');
+  async function checkDashboard() {
+    await expect(page.getByText('Предстоящая сессия')).toBeVisible();
+    await expect(
+      page.locator('.mentor-dashboard section .card').first(),
+    ).toBeVisible();
+    const offsets = await page
+      .locator('.mentor-dashboard')
+      .evaluate((panel) => {
+        const top = (q: string) =>
+          panel.querySelector(q)!.getBoundingClientRect().top;
+        return [
+          top(':scope > section > h2') - top(':scope > aside > h2'),
+          top(':scope > section .card') - top(':scope > aside .card'),
+        ];
+      });
+    expect(offsets).toEqual([0, 0]);
+    const title = page.locator('.mentor-applications-title');
+    const centerOffset = await title.evaluate((heading) => {
+      const [text, tag] = Array.from(heading.children, (element) => {
+        const box = element.getBoundingClientRect();
+        return box.top + box.height / 2;
+      });
+      return Math.abs(text! - tag!);
+    });
+    expect(centerOffset).toBeLessThan(1);
+  }
+  await expect(
+    page.getByRole('button', { name: 'Принять', exact: true }),
+  ).toBeVisible();
+  await checkDashboard();
   await expect(page.getByRole('button', { name: 'Уточнить' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Принять', exact: true }).click();
   await expect(page.getByText('Заявок пока нет.')).toBeVisible();
+  await checkDashboard();
   await page.goto('/requests');
   const panel = page.locator('.card.empty-panel');
   const questionnaire = panel.getByRole('link', { name: 'Перейти к анкете' });
