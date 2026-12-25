@@ -1,3 +1,4 @@
+import { seedMeeting } from '@/test/mocks/schedule';
 import { seedApplication } from '@/test/mocks/applications';
 import { it, expect } from 'vitest';
 import { screen, within } from '@testing-library/react';
@@ -78,7 +79,7 @@ it('adds tasks to the goal editor', async () => {
 });
 it('opens session details and rescheduling for the mentor', async () => {
   const user = userEvent.setup();
-  renderPage('/session', 1);
+  renderPage('/session?id=' + seedMeeting().id, 1);
   await user.click(await screen.findByText('Перенести сессию'));
   expect(await screen.findByLabelText('Дата *')).toBeVisible();
 });

@@ -52,6 +52,12 @@ export const routeObjects = [
         }),
       },
       {
+        path: 'session',
+        lazy: async () => ({
+          Component: (await import('@/routes/demo')).MeetingRoute,
+        }),
+      },
+      {
         path: 'calendar',
         lazy: async () => ({
           Component: (await import('@/routes/demo')).CalendarRoute,
@@ -93,7 +99,6 @@ export const routeObjects = [
         'reset',
         'requests',
         'student',
-        'session',
         'review',
         'finish',
       ].map((path) => ({

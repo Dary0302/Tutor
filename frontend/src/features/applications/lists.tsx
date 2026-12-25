@@ -61,16 +61,6 @@ function ListState({
     );
   return children;
 }
-export function MentorApplicationCount() {
-  const { data, service } = useSession();
-  const query = useApplications(
-    data!.id,
-    'mentor',
-    service.api.mentorApplications,
-  );
-  return query.data?.length ?? '—';
-}
-
 function DecisionStep({
   stage,
   decision,
@@ -210,89 +200,92 @@ export function MentorApplications({
   return (
     <section className={standalone ? 'mentor-requests__list' : 'preview-stack'}>
       {!standalone && (
-        <h2>
-          Заявки на наставничество{' '}
+        <h2 className="mentor-applications-title">
+          <span>Заявки на наставничество</span>
           <span className="tag">{query.data?.length ?? '—'} новые</span>
         </h2>
       )}
-      <ListState
-        pending={query.isPending}
-        failed={query.isError}
-        empty={!query.data?.length}
-        retry={() => void query.refetch()}
-      >
-        {standalone && (
-          <section className="card mentor-requests__summary">
-            <h2>Новые заявки</h2>
-            <strong>{query.data?.length}</strong>
-            <p>
-              {query.data?.length === 1 ? 'Ожидает' : 'Ожидают'} вашего решения
-            </p>
-          </section>
-        )}
-        {query.data?.map((application) => {
-          const participant: ParticipantDetails = {
-            form: application.questionnaireForm,
-            role: 'student',
-          };
-          return (
-            <article className="card application-card" key={application.id}>
-              {standalone ? (
-                <RequestParticipant
-                  form={participant.form}
-                  application={application}
-                />
-              ) : (
-                <div className="incoming">
-                  <Participant
-                    {...participant}
-                    onDetails={() => setDetails(participant)}
+      <div className={standalone ? 'request-contents' : 'preview-stack'}>
+        <ListState
+          pending={query.isPending}
+          failed={query.isError}
+          empty={!query.data?.length}
+          retry={() => void query.refetch()}
+        >
+          {standalone && (
+            <section className="card mentor-requests__summary">
+              <h2>Новые заявки</h2>
+              <strong>{query.data?.length}</strong>
+              <p>
+                {query.data?.length === 1 ? 'Ожидает' : 'Ожидают'} вашего
+                решения
+              </p>
+            </section>
+          )}
+          {query.data?.map((application) => {
+            const participant: ParticipantDetails = {
+              form: application.questionnaireForm,
+              role: 'student',
+            };
+            return (
+              <article className="card application-card" key={application.id}>
+                {standalone ? (
+                  <RequestParticipant
+                    form={participant.form}
+                    application={application}
                   />
-                  <ApplicationMatch application={application} />
-                </div>
-              )}
-              {application.letter && <p>{application.letter}</p>}
-              <div className="actions">
-                {standalone && (
+                ) : (
+                  <div className="incoming">
+                    <Participant
+                      {...participant}
+                      onDetails={() => setDetails(participant)}
+                    />
+                    <ApplicationMatch application={application} />
+                  </div>
+                )}
+                {application.letter && <p>{application.letter}</p>}
+                <div className="actions">
+                  {standalone && (
+                    <Button
+                      variant="secondary"
+                      className="mentor-requests__details"
+                      disabled={!participant.form}
+                      onClick={() => setDetails(participant)}
+                    >
+                      Подробнее
+                    </Button>
+                  )}
+                  <Button
+                    disabled={action.isPending}
+                    onClick={() =>
+                      action.mutate({
+                        type: 'approve',
+                        role: 'mentor',
+                        id: application.id,
+                      })
+                    }
+                  >
+                    Принять
+                  </Button>
                   <Button
                     variant="secondary"
-                    className="mentor-requests__details"
-                    disabled={!participant.form}
-                    onClick={() => setDetails(participant)}
+                    disabled={action.isPending}
+                    onClick={() => {
+                      action.reset();
+                      setRefuse(application.id);
+                    }}
                   >
-                    Подробнее
+                    Отклонить
                   </Button>
-                )}
-                <Button
-                  disabled={action.isPending}
-                  onClick={() =>
-                    action.mutate({
-                      type: 'approve',
-                      role: 'mentor',
-                      id: application.id,
-                    })
-                  }
-                >
-                  Принять
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={action.isPending}
-                  onClick={() => {
-                    action.reset();
-                    setRefuse(application.id);
-                  }}
-                >
-                  Отклонить
-                </Button>
-              </div>
-            </article>
-          );
-        })}
-      </ListState>
-      {action.isError && (
-        <p role="alert">Не удалось принять заявку. {action.error.message}</p>
-      )}
+                </div>
+              </article>
+            );
+          })}
+        </ListState>
+        {action.isError && (
+          <p role="alert">Не удалось принять заявку. {action.error.message}</p>
+        )}
+      </div>
       {refuse && (
         <DecisionDialog
           id={refuse}

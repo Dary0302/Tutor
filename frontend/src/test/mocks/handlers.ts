@@ -1,3 +1,4 @@
+import { scheduleHandlers, resetSchedule } from './schedule';
 import { goalHandlers, resetGoals } from './goals';
 import { http, HttpResponse } from 'msw';
 import { applicationHandlers, resetApplications } from './applications';
@@ -16,12 +17,14 @@ const browserMock = import.meta.env.DEV && !import.meta.env.TEST;
 export function resetMockState() {
   resetApplications();
   resetGoals();
+  resetSchedule();
   registrations.clear();
   questionnaires.clear();
 }
 export const handlers = [
   ...applicationHandlers,
   ...goalHandlers,
+  ...scheduleHandlers,
   http.get('*/api/comparison', ({ request }) => {
     const id = new URL(request.url).searchParams.get('id');
     return id?.startsWith('22222222-')

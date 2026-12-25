@@ -771,3 +771,170 @@
   max-height: 65dvh;
   overflow: auto;
 }
+
+.schedule-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-3);
+}
+.schedule-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.schedule-comment {
+  white-space: pre-wrap;
+}
+.sessions td {
+  overflow-wrap: anywhere;
+}
+.sessions td:nth-child(4) {
+  min-width: 10rem;
+}
+.calendar__event {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mentor-applications-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.mentor-applications-title > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mentor-applications-title > .tag {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+@media (min-width: 75.01rem) {
+  .mentor-dashboard {
+    row-gap: var(--space-5);
+  }
+  .mentor-dashboard > .preview-stack {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    align-self: stretch;
+    align-items: start;
+  }
+  .mentor-dashboard > .preview-stack > h2 {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+  }
+}
+
+.request-contents {
+  display: contents;
+}
+
+.meeting-details.flow {
+  gap: 1.75rem;
+  color: var(--ink);
+}
+.meeting-details header h1 {
+  font-size: clamp(1.75rem, 4vw, 2.625rem);
+  line-height: 1.2143;
+  font-weight: 600;
+}
+.meeting-details header p {
+  margin-top: 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.375rem;
+  color: var(--caption);
+}
+.meeting-details .card.flow {
+  gap: 1.25rem;
+  line-height: 1.3125rem;
+  font-size: 1.0625rem;
+  align-content: start;
+}
+.meeting-details .card.flow h2 {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 1.625rem;
+  line-height: 1.9375rem;
+}
+.meeting-details aside.card.flow h2 {
+  font-size: 1.375rem;
+  line-height: 1.6875rem;
+}
+.meeting-details .card.flow h3 {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.125rem;
+  color: var(--caption);
+}
+.meeting-details .card.flow strong {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.4375rem;
+  color: var(--ink);
+}
+.meeting-details aside.card.flow strong {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+}
+.meeting-details .card.flow p {
+  line-height: 1.3125rem;
+}
+.meeting-details aside.card.flow button.button {
+  min-width: min(100%, 11.5625rem);
+}
+.meeting-details aside.card.flow a.button {
+  min-width: min(100%, 10.875rem);
+}
+.meeting-details .card.flow p,
+.meeting-details aside.card.flow span {
+  color: var(--caption);
+}
+.meeting-details aside.card.flow span,
+.meeting-details .meeting-status {
+  font-size: 1rem;
+  line-height: 1.1875rem;
+}
+.meeting-details .meeting-status {
+  color: #315fa8;
+  font-weight: 600;
+}
+.meeting-details .card .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+.meeting-details.flow .button {
+  border: none;
+  min-height: 2.6875rem;
+  border-radius: 0.5625rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.1875rem;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+.meeting-details.flow .button--primary {
+  color: white;
+  background: var(--action);
+}
+.meeting-details.flow .button.button--secondary {
+  color: #315fa8;
+  background: #edf4fc;
+}
+.meeting-details.flow .actions .button[data-action='cancel'] {
+  background: #fceff0;
+  color: #a33e44;
+}
+.meeting-details .schedule-comment {
+  margin-top: 0.5rem;
+}
+@media (min-width: 75.01rem) {
+  .meeting-details.flow > .two-columns {
+    grid-template-columns: minmax(0, 1060fr) minmax(0, 516fr);
+  }
+}
