@@ -22,6 +22,31 @@ export function resetMockState() {
   questionnaires.clear();
 }
 export const handlers = [
+  http.get('*/api/gamification/me', () =>
+    HttpResponse.json({
+      points: 15,
+      rank: 1,
+      catalog: [
+        {
+          code: 'profile_completed',
+          title: 'Знакомство',
+          description: 'Заполнить анкету участника',
+          earned: true,
+        },
+      ],
+    }),
+  ),
+  http.get('*/api/gamification/leaderboards/:group', () =>
+    HttpResponse.json([
+      {
+        userId: crypto.randomUUID(),
+        firstName: 'Александра',
+        lastName: 'Константинопольская',
+        rank: 1,
+        points: 15,
+      },
+    ]),
+  ),
   ...applicationHandlers,
   http.get('*/api/chats', () => HttpResponse.json([])),
   ...goalHandlers,

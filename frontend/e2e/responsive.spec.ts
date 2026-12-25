@@ -94,6 +94,10 @@ for (const [role, ...paths] of groups) {
         );
         await expect(profile, path).toHaveCSS('color', 'rgb(255, 255, 255)');
       }
+      if (path === '/rewards') {
+        await expect(page.getByText('✓ Получено')).toBeVisible();
+        await expect(page.locator('.role-page__rank')).toHaveCount(2);
+      }
       for (const width of [1920, 1280, 768, 360]) {
         await page.setViewportSize({ width, height: 900 });
         const overlap = await page

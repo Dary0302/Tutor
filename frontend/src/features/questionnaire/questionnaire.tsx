@@ -1,3 +1,4 @@
+import { invalidateRewards } from '@/entities/gamification';
 import { SkillPicker } from '@/entities/skill';
 import { useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
@@ -119,6 +120,7 @@ export function QuestionnaireForm({
         })),
       });
       client.setQueryData(questionnaireKey(session.data?.id), result.data);
+      await invalidateRewards(client);
       setNotice('Анкета сохранена.');
     } catch (error) {
       if (error instanceof ApiError) {
