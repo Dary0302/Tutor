@@ -1,0 +1,676 @@
+:root {
+  --ink: #243b64;
+  --caption: #526985;
+  --panel-line: #dce6f3;
+  --action: #3868bc;
+  --action-soft: #e8f0fd;
+  --detail: #526581;
+  --highlight: #4776ce;
+  --highlight-soft: #eaf2ff;
+  --approved: #236a52;
+  --approved-soft: #e5f4ed;
+}
+.site-header:not([data-section='/']) .brand {
+  color: var(--ink);
+}
+.site-header:not([data-section='/']) .brand__mark {
+  background: var(--action);
+}
+.site-header:not(.site-header--guest) .site-header__account > .button--primary {
+  background: var(--action);
+  color: var(--color-surface);
+}
+.site-header .profile-menu__trigger {
+  background: var(--action-soft);
+  color: var(--action);
+}
+.site-header .profile-menu__trigger span {
+  color: inherit;
+}
+.site-header__link.active {
+  color: var(--color-primary);
+}
+.site-header:is(
+    [data-section='/goals'],
+    [data-section='/applications']:has(+ main .application-card),
+    [data-section='/calendar']:not([data-role])
+  )
+  .site-header__link.active {
+  color: var(--action);
+  --color-soft: var(--action-soft);
+}
+.site-header--guest .button {
+  border-color: var(--color-border);
+}
+.site-header--guest .button--primary {
+  background: var(--color-primary);
+}
+.page--wide,
+.dialog--details,
+.dialog--application-cancel,
+.dialog--application-refusal {
+  --color-border: var(--panel-line);
+}
+.page--wide
+  :where(
+    h2,
+    h3,
+    legend,
+    label,
+    .field__label,
+    .empty-panel h2,
+    .role-page__ranking li,
+    .application-status strong,
+    .bubble,
+    .review p,
+    .sessions td
+  ),
+.dialog--details h2,
+.dialog--compact:has(.row) h2,
+.dialog--details :is(h3, dd),
+.questionnaire .form-stack .field__label {
+  color: var(--ink);
+}
+.page--wide
+  :is(
+    .muted,
+    .empty-panel p,
+    .role-page__tile p,
+    .role-page__badge p,
+    .role-page__tile--summary h2,
+    .profile-heading p,
+    .chat-date,
+    .partner h3,
+    .application-person h2,
+    .application-person p,
+    .progress p
+  ),
+.dialog--details dt {
+  color: var(--caption);
+}
+.page--wide .field__control,
+.field__control::placeholder {
+  color: var(--caption);
+}
+.page--wide .field__control:disabled {
+  background: var(--color-surface);
+}
+.page--wide
+  :is(
+    .chat,
+    [data-mode='cancel'],
+    [data-mode='move'],
+    [data-mode='finish'],
+    [data-mode='goal'],
+    [data-mode='return'],
+    [data-preview='false']
+  )
+  .field__control {
+  background: var(--color-background);
+}
+.page--wide
+  :where(
+    .partner,
+    .chat,
+    .role-page,
+    .empty-panel,
+    .approval__actions,
+    form.card.flow,
+    .spread
+  )
+  .button--primary:not(:hover),
+.page--wide .card.flow > .button--primary:not(:hover) {
+  background: var(--action);
+}
+.dialog--wide .button,
+.dialog--compact:not(:has(.row)) .button,
+.account-popover .button,
+.auth-page:is([data-section='register'], [data-section='login']) .button,
+.search-layout .button,
+.page[data-section='compare'] .button,
+[data-section='questionnaire'][data-role='mentee']
+  .questionnaire__form
+  > .button {
+  border-color: var(--color-border);
+}
+.dialog--details dd:last-child {
+  color: var(--ink);
+}
+.dialog--details div:last-child > dd {
+  color: var(--color-primary);
+}
+.dialog[class*='dialog--application'] .button--secondary,
+.application-card .button--secondary {
+  color: var(--ink);
+  background: white;
+  border-color: var(--panel-line);
+}
+.application-person .tag,
+.skills__edit {
+  color: var(--color-primary);
+}
+.page--wide .application-person--match p,
+.page--wide .incoming .application-person p,
+.application-card__reason h2,
+.partner .flow strong {
+  color: var(--ink);
+}
+.application-person .match,
+.task-list__done {
+  color: var(--approved);
+}
+.page--wide .application-person .application-person__duration,
+.task-list__done {
+  background: var(--approved-soft);
+  color: var(--approved);
+}
+.application-card__reason {
+  background: white;
+}
+.application-card__reason p {
+  color: var(--detail);
+}
+:is(.incoming, [data-section='approval-queue'])
+  .application-person
+  .button--secondary,
+[data-section='tickets'] .empty-panel .button,
+.search-layout .empty-panel .button,
+[data-section='partners']:has(.partner) .spread .button,
+[data-section='content'] .article-listing button.button--secondary,
+[data-section='session'] .actions .button--secondary {
+  color: var(--color-primary);
+  background: var(--color-soft);
+  border-color: transparent;
+}
+.approval__actions .button--secondary,
+form[data-mode='finish'] .actions .button--primary,
+.dialog--compact .row .button--primary {
+  background: #fceff0;
+  color: #a33e44;
+  border-color: transparent;
+}
+.role-page__badge > span:not(.earned) {
+  background: #edf2f8;
+  color: var(--caption);
+}
+.role-page__badges .role-page__badge .earned,
+.active-badge,
+span.pill[data-status='Решено'] {
+  background: #e8f4ee;
+  color: #28754f;
+}
+.empty-panel > strong {
+  color: var(--color-primary);
+}
+[data-section='tickets'] .stats a.card {
+  color: var(--caption);
+}
+[data-section='tickets'] article.card p {
+  color: var(--ink);
+}
+span.pill[data-status='В работе'] {
+  background: #fff4de;
+  color: #916422;
+}
+a.pill[aria-current] {
+  background: var(--action);
+  color: white;
+}
+.page--wide
+  :where(.flow, .card)
+  a:not(.button, .pill, .card, .contact, .calendar__event) {
+  color: var(--color-primary);
+}
+.page--wide .flow aside.card strong {
+  color: var(--ink);
+}
+.page--wide .flow form.card h3,
+.incoming .application-person--match h3 {
+  color: var(--caption);
+}
+[data-section='requests'] .application-card .actions .button--primary {
+  background: var(--action);
+}
+[data-section='goals'],
+[data-section='calendar'][data-role='mentee'] {
+  --color-border: var(--color-background);
+  --progress-track: var(--action-soft);
+}
+[data-section='goals'][data-role='mentor'],
+[data-section='questionnaire'][data-role='mentor'] {
+  --color-border: #dfe7f1;
+}
+[data-section='goals']
+  :is(.field__label, .task-list li:has(:checked) > span:first-of-type) {
+  color: var(--caption);
+}
+[data-section='goals']
+  :is(.field__control, .task-list li > span:first-of-type, .task-list label),
+.calendar__day strong {
+  color: var(--ink);
+}
+[data-section='goals'] .task-list li:has(:checked) > span:first-of-type {
+  color: var(--caption);
+}
+[data-section='goals'] .tag {
+  background: var(--action-soft);
+  color: var(--action);
+}
+[data-section='goals'] .button--secondary,
+.calendar .row .button {
+  background: white;
+  color: var(--ink);
+  border-color: var(--color-border);
+}
+[data-section='goals'] .button--primary {
+  background: var(--action);
+}
+[data-section='goals'] .task-list .button:has(svg) {
+  color: var(--caption);
+}
+[data-section='goals'] .progress strong,
+[data-section='goals'] .card:has(.task-list) > p:not(.muted) {
+  color: var(--action);
+}
+.calendar__grid > strong,
+.calendar__day--outside strong {
+  color: var(--caption);
+}
+.calendar__day--outside {
+  background: #eff3f8;
+}
+[data-role='mentee'] .calendar__day--selected {
+  background: white;
+  border-color: var(--color-border);
+}
+.calendar__day .calendar__event {
+  background: var(--action-soft);
+  color: var(--ink);
+}
+.calendar__event strong {
+  color: var(--action);
+}
+.calendar__day--selected .calendar__event {
+  background: var(--action);
+  color: white;
+}
+.calendar__day--selected .calendar__event strong {
+  color: white;
+}
+[data-section='calendar'][data-role='mentor'] .calendar__grid > strong {
+  color: var(--detail);
+}
+[data-role='mentor'] .calendar__day--outside strong {
+  color: #8fa0b9;
+}
+[data-role='mentor'] .calendar__day--selected .calendar-date,
+.stats__card strong {
+  color: var(--highlight);
+}
+[data-role='mentor'] .calendar__day .calendar__event {
+  background: var(--highlight-soft);
+  color: var(--detail);
+}
+[data-role='mentor'] .calendar__event strong {
+  color: var(--highlight);
+}
+.stats__card,
+.schedule-banner,
+.profile-layout .tag,
+.profile-layout .avatar {
+  background: var(--highlight-soft);
+}
+.stats__card :is(h2, span),
+.schedule-banner p,
+.profile-layout .card > p,
+.profile-layout aside p,
+[data-section='calendar'] aside p {
+  color: var(--detail);
+}
+.profile-layout .avatar {
+  color: var(--highlight);
+}
+.profile-layout .tag,
+.profile-layout .review p {
+  color: var(--ink);
+}
+.profile-layout .match,
+[data-section='mentor'] .match {
+  color: #2e827e;
+}
+.profile-layout .application-send .button,
+[data-section='mentor'] .button--primary,
+[data-section='calendar'] aside .button--primary {
+  background: var(--highlight);
+}
+[data-section='questionnaire'][data-role='mentor']
+  :is(h2, .field__control, .availability__day strong) {
+  color: var(--ink);
+}
+[data-section='questionnaire'][data-role='mentor']
+  :is(.form-grid .field__label, .field > span, .availability__day span) {
+  color: var(--caption);
+}
+[data-section='questionnaire'][data-role='mentor'] .availability__day {
+  background: var(--action-soft);
+}
+[data-section='questionnaire'][data-role='mentor']
+  .questionnaire__form
+  > .button {
+  background: var(--action);
+}
+.questionnaire .field__control:disabled {
+  background: white;
+}
+.skills__tag {
+  background: var(--color-soft);
+}
+.auth-page:is([data-section='recovery'], [data-section='reset'])
+  :is(.auth__title, .field__label) {
+  color: var(--ink);
+}
+.auth-page :is([data-sent='true'], .auth__form:has([name='new-password'])) {
+  border-color: var(--panel-line);
+}
+[data-section='reset'] .button {
+  background: var(--action);
+}
+.article-listing,
+.prose {
+  border-color: #dee3ec;
+}
+.article-listing h3,
+.reading h2 {
+  color: var(--ink);
+}
+:is([data-section='faq'], [data-section='content']) .spread > h2 {
+  color: var(--caption);
+}
+.reading,
+.reading + aside {
+  border-color: var(--panel-line);
+}
+[data-section='faq'] .recommendation,
+[data-section='faq'] .recommendation + p {
+  background: #e8eefc;
+  padding: 1rem;
+  border-radius: 1rem;
+}
+[data-section='faq'] :is(.reading, .reading + aside) p {
+  color: #304a78;
+}
+[data-section='faq'] .reading h1 + p {
+  color: #6b83a8;
+}
+[data-section='agreement'] .reading p {
+  color: var(--ink);
+}
+[data-section='agreement'] .reading h1 + p {
+  color: var(--detail);
+}
+.search-filters__range .field__label,
+.search-filters__skills .button:disabled {
+  color: var(--detail);
+}
+.search-filters__range .field__control {
+  color: var(--ink);
+}
+.search-layout:has(.empty-panel) .search-filters,
+.search-layout .empty-panel {
+  border-color: var(--panel-line);
+}
+
+.site-header--guest:has(+ main .reading) .button--secondary {
+  background: var(--color-soft);
+  color: var(--color-primary);
+  border-color: transparent;
+}
+.site-header--guest:has(+ main .reading) .button--primary {
+  background: var(--action);
+  border-color: transparent;
+}
+.home__hero .button--secondary {
+  border-color: var(--color-border);
+}
+.site-header:not(.site-header--guest) + main .home__hero .button--secondary {
+  background: var(--color-primary);
+  color: white;
+  border-color: transparent;
+}
+:is([data-section='goals'], [data-section='questionnaire'][data-role='mentor'])
+  .muted,
+.page .progress p,
+[data-section='goals'] aside .card > p,
+.page .role-page__empty p {
+  color: var(--caption);
+}
+.goals__mentor .field__control {
+  border-color: #dfe7f1;
+}
+.page .role-page__empty,
+.questionnaire__skill-input .field__control {
+  border-color: var(--panel-line);
+}
+[data-section='goals'] .button:disabled,
+.questionnaire__skill-input .button:disabled,
+[data-section='calendar'] aside .button:disabled {
+  opacity: 1;
+}
+[data-section='goals'][data-role='mentor'] .task-list .button {
+  color: var(--caption);
+}
+.dialog[class*='dialog--application'] {
+  border-color: #d8e4f2;
+}
+.dialog--details .icon-button,
+.dialog[class*='dialog--application'] .icon-button {
+  border: 1px solid var(--panel-line);
+  color: var(--ink);
+}
+.dialog--compact:has(.row) {
+  border-color: var(--panel-line);
+}
+.dialog--compact:has(.row) > p {
+  color: var(--ink);
+}
+.dialog--compact .row .button--secondary,
+[data-section='goal'] form > .button--secondary,
+[data-preview='false'] .button--secondary {
+  background: var(--color-soft);
+  color: var(--color-primary);
+}
+[data-section='requests'] .application-card .actions .button--secondary {
+  color: var(--color-primary);
+}
+.page .partner .flow progress + p {
+  color: var(--caption);
+}
+[data-section='student'] .partner .flow > a.button--secondary,
+[data-section='student'] .partner .partner__session h3 {
+  color: var(--ink);
+}
+.chat .bubble,
+.stats .card strong,
+.page [data-mode='finish'] + aside h3 + p {
+  color: var(--ink);
+}
+.page .chat .contact small,
+.page[data-section='tickets'] article.card .spread + p,
+[data-mode='finish'] + aside h3 {
+  color: var(--caption);
+}
+.page--wide label.pill {
+  color: var(--color-primary);
+}
+.page--wide form[data-mode='support'] .field + .field select {
+  color: var(--ink);
+}
+.page--wide form .actions [data-action='cancel'],
+.page--wide [data-mode='cancel'] h2 {
+  color: #a33e44;
+}
+.page--wide form .actions [data-action='cancel'] {
+  background: #fceff0;
+}
+.page--wide .actions a.button--primary {
+  background: var(--action);
+  color: white;
+}
+.search-layout:has(.empty-panel) :is(h2, legend, .field__label) {
+  color: var(--ink);
+}
+.search-layout:has(.empty-panel) select.field__control {
+  background: var(--color-background);
+  color: var(--caption);
+  border-color: var(--panel-line);
+}
+.mentor-card .match,
+[data-section='compare'] tbody tr:first-child td {
+  color: #2e827e;
+}
+.page--wide [data-preview='false'] .actions strong {
+  color: var(--ink);
+}
+.page--wide [data-preview='true'] :is(.field__control, .prose),
+.page--wide form[data-preview='true'] {
+  border-color: #dee3ec;
+  background: white;
+}
+.page--wide [data-preview='true'] .field__label {
+  color: var(--color-text);
+}
+.page--wide [data-preview='true'] .actions {
+  background: var(--color-soft);
+}
+.page--wide [data-preview='true'] .actions .button--primary {
+  background: white;
+  color: var(--color-text);
+}
+.page--wide [data-preview='true'] .row .button--primary {
+  background: var(--color-primary);
+}
+.page--wide .flow [data-preview='true'] .row a {
+  background: var(--color-secondary);
+  color: var(--color-text);
+  border-radius: var(--radius-button);
+  padding: 0.5rem 0.75rem;
+}
+.page--wide:has([data-preview='true']) > .flow > a,
+[data-section='mentors'] > a {
+  color: var(--highlight);
+}
+.auth__options a {
+  color: var(--color-text);
+}
+[data-section='reset'] .auth__form,
+[data-section='reset'] .field__control {
+  border-color: var(--panel-line);
+}
+[data-section='reset'] .field__control {
+  background: var(--color-background);
+}
+[data-section='recovery'] [data-sent='true'] .button {
+  background: var(--color-soft);
+  color: var(--color-primary);
+}
+[data-section='recovery'] [data-sent='true'] a:last-child {
+  background: var(--action);
+  color: white;
+  border-radius: var(--radius-button);
+  padding: 0.5rem 0.75rem;
+  text-align: center;
+}
+.profile-layout .review {
+  border-color: var(--panel-line);
+}
+.profile-layout .review .row,
+.profile-layout textarea.field__control::placeholder {
+  color: var(--detail);
+}
+.profile-layout textarea.field__control:disabled {
+  background: var(--color-background);
+}
+[data-role='mentor'] .calendar__day--selected .calendar__event {
+  background: var(--highlight);
+  color: white;
+}
+[data-role='mentor'] .calendar__day--selected .calendar__event strong {
+  color: white;
+}
+[data-section='calendar'] aside .field__control {
+  color: var(--detail);
+}
+
+[data-section='mentor'] aside .card > p {
+  color: var(--detail);
+}
+[data-section='mentor'] aside .card > p:first-child {
+  color: var(--ink);
+}
+.page[data-section='approval-queue']
+  .application-person:first-child
+  p:first-of-type {
+  color: var(--ink);
+}
+[data-section='faq'] .flow > a,
+.reading .example-title {
+  color: #4b72d2;
+}
+.reading + aside h2,
+[data-section='faq'] .reading + aside .recommendation,
+[data-section='agreement'] .reading + aside p {
+  color: var(--ink);
+}
+[data-section='agreement'] .flow > a {
+  color: #5078d3;
+}
+[data-section='agreement'] .reading h1 + p + p {
+  color: var(--detail);
+}
+
+.partner > .flow > h3 + p {
+  color: var(--ink);
+}
+.search-layout .empty-panel p,
+.questionnaire .form-stack p.muted {
+  color: var(--caption);
+}
+[data-section='calendar'][data-role='mentor'] .calendar__day--outside {
+  background: #f0f4f9;
+}
+[data-section='calendar'][data-role='mentor'] .calendar__day--selected {
+  background: var(--highlight-soft);
+  border-color: var(--highlight);
+}
+.page[data-section='search']
+  .search-layout:has(.empty-panel)
+  .search-filters__apply {
+  background: var(--action);
+}
+.chat .profile-heading a,
+.page--wide form[data-mode] .actions > a:not(.button),
+[data-preview='false'] .row > a {
+  background: var(--color-soft);
+  border-radius: var(--radius-button);
+  padding: 0.5rem 0.75rem;
+}
+
+.page[data-section='student'] .profile-heading p,
+.page[data-section='tickets'] aside.card p,
+[data-section='mentor'] aside .card > p.session-format {
+  color: var(--ink);
+}
+.page[data-section='requests'] .application-person--match :is(h2, .match) {
+  color: var(--color-primary);
+}
+.auth__check a {
+  color: inherit;
+  text-decoration: underline;
+}
+.page .profile-layout .profile-heading p {
+  color: var(--detail);
+}
+:is(.site-header, .page, .auth-page, .dialog) .button:enabled:hover,
+:is(.site-header, .page, .auth-page) a.button:hover {
+  filter: brightness(0.95);
+}

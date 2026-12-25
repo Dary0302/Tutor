@@ -28,9 +28,9 @@ export function HomeRoute() {
           Чат, календарь, трекер целей и награды — в одном месте.
         </p>
         {role === 1 ? (
-          <span className="button button--secondary" aria-disabled="true">
+          <Link className="button button--secondary" to="/partners">
             Мои подопечные
-          </span>
+          </Link>
         ) : (
           <Link
             className="button button--secondary"

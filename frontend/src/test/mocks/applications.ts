@@ -61,6 +61,8 @@ export const applicationHandlers = [
       read().map((item) => ({
         id: item.id,
         questionnaireForm: mentorQuestionnaireFixture,
+        mentorAccepted: item.mentorApproved,
+        tutorAccepted: item.tutorApproved,
         reasonForRefusal: item.reasonForRefusal,
       })),
     ),

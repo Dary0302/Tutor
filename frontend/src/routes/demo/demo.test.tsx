@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 import { screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { renderPage } from '@/test/render';
@@ -49,4 +50,18 @@ it.each([0, 1])('shows role %s goals without task mutations', async (role) => {
 it('redirects unauthenticated preview access', async () => {
   renderPage('/compare');
   expect(await screen.findByRole('heading', { name: 'Вход' })).toBeVisible();
+});
+
+it('selects a calendar day, navigates between months and opens a meeting', async () => {
+  const user = userEvent.setup();
+  renderPage('/calendar', 1);
+  await user.click(await screen.findByRole('button', { name: '12' }));
+  expect(screen.getByLabelText('Дата')).toHaveValue('2026-11-12');
+  await user.click(screen.getByLabelText('Следующий месяц'));
+  expect(screen.getByText('На этот месяц сессий нет.')).toBeVisible();
+  await user.click(screen.getByLabelText('Предыдущий месяц'));
+  await user.click(screen.getAllByRole('link', { name: 'Подробнее' })[0]!);
+  expect(
+    await screen.findByRole('heading', { name: 'Детали сессии' }),
+  ).toBeVisible();
 });

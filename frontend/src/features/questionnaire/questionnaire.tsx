@@ -168,7 +168,7 @@ export function QuestionnaireForm({
           <div className="form-grid">
             {input('firstName', 'Имя *')}
             {input('lastName', 'Фамилия *')}
-            {input('city', 'Город / часовой пояс *')}
+            {input('city', 'Город *')}
             {input(
               'education',
               mentor

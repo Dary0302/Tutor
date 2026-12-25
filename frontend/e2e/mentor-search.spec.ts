@@ -16,7 +16,14 @@ test('панель фильтров заканчивается у кнопки �
   });
   await expect(apply).toBeVisible();
   await expect(mentorWithPlaces).toBeVisible();
-  await expect(filters.getByText(/Длительность/)).toHaveCount(0);
+  await filters.getByRole('button', { name: 'Выбрать длительность' }).click();
+  const duration = page.getByRole('dialog', { name: 'Длительность' });
+  await duration.getByLabel('1 мес.').check();
+  await duration.getByLabel('3 мес.').check();
+  await duration.getByRole('button', { name: 'Применить' }).click();
+  await expect(
+    filters.getByRole('button', { name: 'Выбрать длительность' }),
+  ).toContainText('1 мес., 3 мес.');
   const places = filters.getByLabel('Есть свободные места');
   await expect(places.getByRole('option')).toHaveText(['Неважно', 'Да', 'Нет']);
 
@@ -50,5 +57,9 @@ test('панель фильтров заканчивается у кнопки �
   await expect(mentorWithPlaces).toHaveCount(0);
   await page.reload();
   await expect(places).toHaveValue('false');
+  await expect(page).toHaveURL(/duration=1&duration=3/);
+  await expect(
+    filters.getByRole('button', { name: 'Выбрать длительность' }),
+  ).toContainText('1 мес., 3 мес.');
   await expect(mentor).toBeVisible();
 });

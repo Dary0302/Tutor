@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router';
+import { ProductRoute } from '@/routes/product';
 import { HomeRoute } from '@/routes/home';
 import { NotFoundRoute } from '@/routes/not-found';
 import { ErrorState, LoadingState } from '@/shared/ui';
@@ -74,6 +75,26 @@ export const routeObjects = [
           Component: (await import('@/routes/applications')).ApprovalQueueRoute,
         }),
       },
+      ...[
+        'partners',
+        'chat',
+        'support',
+        'tickets',
+        'content',
+        'faq',
+        'agreement',
+        'recovery',
+        'reset',
+        'requests',
+        'student',
+        'session',
+        'review',
+        'finish',
+        'goal',
+      ].map((path) => ({
+        path,
+        element: <ProductRoute key={path} page={path} />,
+      })),
       { path: '*', element: <NotFoundRoute /> },
     ],
   },
