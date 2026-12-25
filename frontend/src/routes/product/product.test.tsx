@@ -1,3 +1,4 @@
+import { setupPairs } from '@/test/mocks/mentorship';
 import { seedMeeting } from '@/test/mocks/schedule';
 import { seedApplication } from '@/test/mocks/applications';
 import { it, expect } from 'vitest';
@@ -35,13 +36,18 @@ it('previews recovery and checks matching passwords locally', async () => {
 });
 it('opens participant chat without mixing dialogues', async () => {
   const user = userEvent.setup();
+  setupPairs();
   renderPage('/partners', 0);
   await user.click((await screen.findAllByText('Написать'))[0]!);
   await user.type(await screen.findByLabelText('Сообщение'), 'Обсудим проект?');
   await user.click(screen.getByText('Отправить'));
-  expect(screen.getByText('Обсудим проект?')).toBeVisible();
+  expect(
+    await within(screen.getByRole('article')).findByText('Обсудим проект?'),
+  ).toBeVisible();
   await user.click(screen.getByText('Мария Петрова'));
-  expect(screen.queryByText('Обсудим проект?')).toBeNull();
+  expect(
+    within(screen.getByRole('article')).queryByText('Обсудим проект?'),
+  ).toBeNull();
 });
 it('restricts curator routes', async () => {
   renderPage('/tickets', 0);

@@ -141,6 +141,9 @@
 .pair-grid > .empty-panel {
   grid-column: 1/-1;
 }
+.pair-grid > .empty-panel > .button {
+  justify-self: center;
+}
 .flow > .stats {
   margin-block: 0;
   gap: 1.5rem;
@@ -937,4 +940,54 @@
   .meeting-details.flow > .two-columns {
     grid-template-columns: minmax(0, 1060fr) minmax(0, 516fr);
   }
+}
+
+.pair-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.chat-history {
+  max-height: 55dvh;
+  overflow-y: auto;
+  overflow-anchor: none;
+  min-width: 0;
+  padding: 0.5rem;
+}
+.chat .contact > span:last-child {
+  min-width: 0;
+}
+.chat .contact small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat .contact .avatar {
+  flex-shrink: 0;
+}
+.chat .bubble {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.chat form .field {
+  flex: 1 1 14rem;
+}
+.chat .profile-heading {
+  flex-wrap: wrap;
+}
+.partner progress {
+  max-width: 100%;
+}
+
+.partner .profile-heading {
+  flex-wrap: wrap;
+}
+.partner .profile-heading > div:first-of-type {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.pair-fields fieldset {
+  min-width: 0;
+  flex-wrap: wrap;
 }

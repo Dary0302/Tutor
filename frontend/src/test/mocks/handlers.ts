@@ -23,6 +23,7 @@ export function resetMockState() {
 }
 export const handlers = [
   ...applicationHandlers,
+  http.get('*/api/chats', () => HttpResponse.json([])),
   ...goalHandlers,
   ...scheduleHandlers,
   http.get('*/api/comparison', ({ request }) => {

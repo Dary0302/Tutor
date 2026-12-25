@@ -55,7 +55,9 @@ it('plans, moves across months and cancels a real session by ID', async () => {
   expect(screen.queryByText('Сохранить новое время')).toBeNull();
   expect(screen.queryByText('Формат')).toBeNull();
   await user.click(screen.getByText(/К календарю/));
-  expect(await screen.findByText('Алгоритмы')).toBeVisible();
+  expect(
+    within(await screen.findByRole('table')).getByText('Алгоритмы'),
+  ).toBeVisible();
   expect(student.router.state.location.search).toContain('2036-04');
 }, 12000);
 
@@ -187,6 +189,17 @@ it.each([0, 1])(
       'href',
       '/goals?pair=' + meeting.pairId,
     );
+    expect(screen.getByText('Написать')).toHaveAttribute(
+      'href',
+      '/chat?id=' + meeting.pairId,
+    );
+    if (role) {
+      expect(side.getByText('Открыть профиль')).toHaveAttribute(
+        'href',
+        '/student?id=' + meeting.pairId,
+      );
+      return;
+    }
     await user.click(side.getByText('Открыть профиль'));
     expect(
       await within(screen.getByRole('dialog')).findByText('Москва'),

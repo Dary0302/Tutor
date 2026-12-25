@@ -37,7 +37,7 @@ test('mentor plans, moves and cancels in browser time', async ({ page }) => {
   await page.getByRole('button', { name: 'Отменить сессию' }).click();
   await expect(page.getByText('Отменена')).toBeVisible();
   await expect(page.getByText('Комментарий наставника')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Написать' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Написать' })).toBeVisible();
   await page.getByText(/К календарю/).click();
   await expect(page).toHaveURL(/month=2038-11/);
   await expect(page.getByRole('table')).toContainText('Отменена');
