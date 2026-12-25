@@ -22,7 +22,7 @@ function Tickets() {
             <strong className="pill">{ticket[1]}</strong>
             <h2>{ticket[0]}</h2>
             <p>{ticket[3]}</p>
-            <label>
+            <label className="field">
               Ответ участнику
               <textarea rows={6} className="field__control" />
             </label>
@@ -314,14 +314,7 @@ function Participants({ page, role }: { page: string; role: number }) {
                   >
                     Написать
                   </Link>
-                  <Link
-                    className="button button--secondary"
-                    to={
-                      !role && p === people[1]
-                        ? '/goals?mentor=maria'
-                        : '/goals'
-                    }
-                  >
+                  <Link className="button button--secondary" to="/goals">
                     Цели и прогресс
                   </Link>
                   {!!role && !profile && (

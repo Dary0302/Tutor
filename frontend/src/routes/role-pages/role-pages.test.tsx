@@ -1,3 +1,5 @@
+import { http, HttpResponse } from 'msw';
+import { server } from '@/test/mocks/server';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
@@ -15,13 +17,47 @@ it.each([
 });
 
 it('switches mentee goals to the supplied empty mentor state', async () => {
-  renderPage('/goals', 0);
+  const alexander = crypto.randomUUID(),
+    maria = crypto.randomUUID();
+  server.use(
+    http.get('*/api/pairs', () =>
+      HttpResponse.json(
+        [alexander, maria].map((id) => ({
+          id,
+          partnerId: crypto.randomUUID(),
+          status: 0,
+          profile: { firstName: id === maria ? 'Мария' : 'Александр' },
+        })),
+      ),
+    ),
+    http.get('*/api/goals', ({ request }) =>
+      HttpResponse.json({
+        totalPages: 1,
+        items:
+          new URL(request.url).searchParams.get('PairId') === alexander
+            ? [
+                {
+                  id: crypto.randomUUID(),
+                  pairId: alexander,
+                  skillName: 'CSS',
+                  skillId: crypto.randomUUID(),
+                  title: 'Сверстать дашборд',
+                  tasks: [],
+                  status: 'Active',
+                },
+              ]
+            : [],
+      }),
+    ),
+  );
+  const { router } = renderPage('/goals', 0);
   const user = userEvent.setup();
-  await user.selectOptions(await screen.findByLabelText('Наставник'), 'maria');
+  await user.selectOptions(await screen.findByLabelText('Наставник'), maria);
   expect(
     await screen.findByRole('heading', { name: 'Пока нет целей' }),
   ).toBeVisible();
-  await user.selectOptions(screen.getByLabelText('Наставник'), 'alexander');
+  expect(router.state.location.search).toContain(maria);
+  await user.selectOptions(screen.getByLabelText('Наставник'), alexander);
   expect(
     await screen.findByRole('heading', { name: 'Сверстать дашборд' }),
   ).toBeVisible();

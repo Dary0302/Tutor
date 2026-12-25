@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-function enumeration<const T extends readonly [string, ...string[]]>(names: T) {
+export function enumeration<const T extends readonly [string, ...string[]]>(
+  names: T,
+) {
   return z.union([
     z
       .number()

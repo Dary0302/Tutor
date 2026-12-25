@@ -1,3 +1,4 @@
+import { seedApplication } from '@/test/mocks/applications';
 import { it, expect } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -70,9 +71,10 @@ it('requires confirmation before removing an example article', async () => {
 });
 it('adds tasks to the goal editor', async () => {
   const user = userEvent.setup();
-  renderPage('/goal', 1);
+  seedApplication({ mentorApproved: true, tutorApproved: true });
+  renderPage('/goals', 1);
   await user.click(await screen.findByText('+ Добавить задачу'));
-  expect(screen.getByLabelText('Задача 6')).toBeVisible();
+  expect(screen.getByLabelText('Задача 2')).toBeVisible();
 });
 it('opens session details and rescheduling for the mentor', async () => {
   const user = userEvent.setup();

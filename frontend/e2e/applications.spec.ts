@@ -123,6 +123,51 @@ test('application lifecycle and confirmation dialogs across three roles', async 
   await refusal.getByRole('button', { name: 'Не отклонять' }).click();
   await page.getByRole('button', { name: 'Утвердить' }).click();
   await expect(page.getByText('Заявок пока нет.')).toBeVisible();
+  await login('mentor@example.test');
+  await page.goto('/goals');
+  await page.getByText('Выбрать навык').click();
+  await page.getByLabel('Поиск навыка').fill('Type');
+  expect(
+    await page.getByLabel('Поиск навыка').evaluate((input) => {
+      const style = getComputedStyle(input);
+      const ring =
+        parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      const box = input.getBoundingClientRect();
+      const panel = input.closest('.skill-picker')!;
+      const left = panel.getBoundingClientRect().left;
+      return (
+        ring > 0 &&
+        box.left - ring >= left &&
+        box.right + ring <= left + panel.clientWidth
+      );
+    }),
+  ).toBe(true);
+  await page.getByRole('button', { name: 'TypeScript' }).click();
+  await page.getByLabel('Название цели *').fill('Разработка приложения');
+  async function checkRow(label: string, button: string) {
+    const field = await page.getByLabel(label, { exact: true }).boundingBox();
+    const action = await page
+      .getByRole('button', { name: button, exact: true })
+      .first()
+      .boundingBox();
+    expect(
+      Math.abs(field!.y + field!.height / 2 - action!.y - action!.height / 2),
+    ).toBeLessThan(1);
+  }
+  await page.getByText('+ Добавить задачу').click();
+  await checkRow('Задача 1', 'Убрать');
+  await page.getByText('Убрать').last().click();
+  await page.getByLabel('Задача 1').fill('Практика'.repeat(20));
+  await page.getByText('Создать цель').click();
+  await expect(page.getByText('Разработка приложения')).toBeVisible();
+  await checkRow('Новая задача', 'Добавить задачу');
+  for (const width of [1920, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.getByRole('progressbar')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
 });
 
 test('цвет каждого этапа соответствует решению по заявке', async ({ page }) => {

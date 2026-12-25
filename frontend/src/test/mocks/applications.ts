@@ -122,3 +122,6 @@ export const applicationHandlers = [
     },
   ),
 ];
+
+export const hasPair = () =>
+  read().some((a) => a.mentorApproved && a.tutorApproved);

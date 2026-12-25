@@ -725,3 +725,49 @@
     flex-wrap: wrap;
   }
 }
+
+.goal-card,
+.skill-picker,
+.goal-card fieldset,
+.goal-card .task-list label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.goal-card fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.goal-card .actions,
+.goal-card .task-list li,
+.skill-picker .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.goal-card .actions > .field,
+.goal-card .task-list label {
+  flex: 1 1 14rem;
+}
+.skill-picker .button,
+.goal-card .button,
+.search-filters .tag button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.goal-card .actions > .field + .button {
+  align-self: flex-end;
+}
+.goal-card .task-list li > .task-list__done {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+.skill-picker {
+  --focus-space: calc(2 * var(--space-1));
+  margin: calc(-1 * var(--focus-space));
+  padding: var(--focus-space);
+  max-height: 65dvh;
+  overflow: auto;
+}

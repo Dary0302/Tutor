@@ -15,3 +15,4 @@ export type {
   Application,
   CuratorApplication,
 } from './runtime';
+export type { Goal, Skill } from './goals';
